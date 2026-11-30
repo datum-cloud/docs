@@ -34,8 +34,6 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: ALB_NAME-oidc
-  labels:
-    networking.datumapis.com/gateway-sync: "true"
 type: Opaque
 stringData:
   client-secret: YOUR_CLIENT_SECRET
@@ -45,7 +43,7 @@ stringData:
 datumctl apply -f google-secret.yaml
 ```
 
-The Secret must use the key `client-secret` and carry the `gateway-sync` label. Without the label, every request returns `500`.
+The Secret must use the key `client-secret`. If the policy names a Secret that doesn't exist, the policy shows `Accepted=False` with the reason `PendingSecret`, and requests aren't protected until you create it.
 
 ## Step 3: Apply the SecurityPolicy
 
@@ -167,12 +165,11 @@ datumctl delete secret ALB_NAME-oidc
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `500` on every request | The Secret is missing the `gateway-sync` label, or its name doesn't match `clientSecret.name`. | Add the label, and check the name. |
+| Requests aren't redirected to sign in, and the policy shows `PendingSecret` | The Secret's name doesn't match `clientSecret.name`, or the Secret doesn't exist. Requests aren't protected until it does. | Create the Secret, and check the name. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `Error 400: redirect_uri_mismatch` from Google | The redirect URL isn't registered. | Add `redirectURL` exactly to **Authorized redirect URIs**. |
 | A redirect loop after signing in | `redirectURL` uses a different hostname than the one in the browser. | Use one hostname, and set `redirectURL` to it. |
 | `403` after signing in, for everyone | The ID token cookie name doesn't match `extractFrom`, or `audiences` isn't your client ID. | Set `cookieNames.idToken` and `extractFrom.cookies` to the same name. Check `audiences`. |
 | `403` for a personal Gmail account | The `hd` rule is working. Gmail accounts have no `hd` claim. | Allow them by `email` instead, if they should get in. |
-| `401` after signing in | The `openid` scope is missing, or the client secret is wrong. | Include `openid`, and re-create the Secret. |
 
 ## Good practice
 

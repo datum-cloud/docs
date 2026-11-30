@@ -172,7 +172,7 @@ The Datum HTTPProxy already manages the Gateway and HTTPRoute. You only need to 
 
 ### Step 2: Create the Auth0 client secret
 
-The Secret must include the `gateway-sync` label or the edge proxy will not receive it and all requests will return HTTP 500.
+If the policy names a Secret that doesn't exist, the policy shows `Accepted=False` with the reason `PendingSecret`, and requests aren't protected until you create it.
 
 <Tabs>
   <Tab title="macOS / Linux">
@@ -185,8 +185,6 @@ The Secret must include the `gateway-sync` label or the edge proxy will not rece
   kind: Secret
   metadata:
     name: ${route}-oidc-secret
-    labels:
-      networking.datumapis.com/gateway-sync: "true"
   type: Opaque
   data:
     client-secret: $b64Secret
@@ -206,8 +204,6 @@ The Secret must include the `gateway-sync` label or the edge proxy will not rece
   kind: Secret
   metadata:
     name: ${route}-oidc-secret
-    labels:
-      networking.datumapis.com/gateway-sync: "true"
   type: Opaque
   data:
     client-secret: $b64Secret
@@ -373,7 +369,7 @@ A person who is already signed in keeps their session at the load balancer until
 | HTTP 500 on all requests (immediate) | Auth0 was unreachable, or the issuer URL was wrong, when the policy arrived | Check `https://<auth0Domain>/.well-known/openid-configuration`, then delete and reapply the policy |
 | HTTP 403 on the callback | The web application firewall blocked the callback request | Check firewall events in the [access logs](/alb/observability), and add a rule exclusion. See [Web application firewall](/alb/configuration/waf). Don't remove the firewall. |
 | HTTP 403 for everyone after sign-in | A `jwt` block reads the access token, or `audiences` isn't the client ID | Read the ID token cookie, and set `audiences` to the Auth0 client ID |
-| HTTP 500 on all requests | Secret missing `gateway-sync` label | Verify label is present; re-apply Secret if needed |
+| Requests aren't redirected to sign in, and the policy shows `PendingSecret` | The Secret named in `clientSecret.name` doesn't exist. Requests aren't protected until it does. | Create the Secret, or fix the name. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True` |
 | Auth0 error: `callback URL mismatch` | App hostname not in Auth0 Allowed Callback URLs | Add `https://<hostname>/oauth2/callback` in Auth0 Application Settings |
 | Google error 400: `redirect_uri_mismatch` | Auth0 callback not in Google OAuth client | Add `https://<auth0Domain>/login/callback` to Google Cloud Console Authorized redirect URIs |
 | Redirect loop | `redirectURL` mismatch | Ensure it matches **Allowed Callback URLs** in Auth0 exactly |

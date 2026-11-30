@@ -98,20 +98,14 @@ The [web application firewall](/alb/configuration/waf) runs first. A request it 
 | `302` | No OIDC session. The browser is sent to sign in. |
 | `401` | Missing or invalid credentials: no password, a wrong key, or an expired or forged token |
 | `403` | Valid credentials that aren't allowed in, because of an authorization rule or a token for a different audience. Also returned by the firewall. |
-| `500` | The policy can't load what it needs, such as an unlabeled Secret or an identity provider that was unreachable when the policy was applied |
+| `500` | The policy can't load what it needs, such as an identity provider that was unreachable when the policy was applied |
 
-## Secrets must be labeled to reach the edge
+## Secrets and the edge
 
-Basic Auth, API keys, and OIDC each store a credential in a Secret: an `htpasswd` list, a set of keys, or an OIDC client secret. Datum doesn't send Secrets to the edge unless you ask it to, so that unrelated Secrets in your project are never copied. To make a Secret available to your load balancer, give it this label:
-
-```yaml
-metadata:
-  labels:
-    networking.datumapis.com/gateway-sync: "true"
-```
+Basic Auth, API keys, and OIDC each store a credential in a Secret: an `htpasswd` list, a set of keys, or an OIDC client secret. Datum sends a Secret to the edge only when a `SecurityPolicy` in your project references it, and adds the `networking.datumapis.com/gateway-sync` label itself. You don't need to label Secrets.
 
 <Warning>
-  Without this label, Envoy receives the policy but not the Secret, and every request to the load balancer returns `500` instead of asking for credentials. `datumctl alb auth set` adds the label for you.
+  A policy that names a Secret that doesn't exist is held back from the edge, with `Accepted=False` and the reason `PendingSecret`. **Requests aren't protected until the Secret exists and the condition clears.** For a new policy on a route, that means requests reach your origin without credentials. Run `datumctl describe securitypolicy POLICY_NAME` after you apply a policy, and confirm it's accepted before you rely on it.
 </Warning>
 
 JWT doesn't need a Secret: Envoy fetches your issuer's public keys, or reads them from the policy.
@@ -125,7 +119,7 @@ datumctl get securitypolicies
 datumctl describe securitypolicy POLICY_NAME
 ```
 
-`Accepted=False` with the reason `Conflicted` means another policy already targets the same route.
+`Accepted=False` with the reason `Conflicted` means another policy already targets the same route. `Accepted=False` with the reason `PendingSecret` means a Secret the policy references doesn't exist yet.
 
 To confirm that a protected load balancer rejects anonymous requests, request it without credentials:
 
@@ -139,7 +133,7 @@ Authentication outcomes show up in [access logs](/alb/observability) only as res
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Every request returns `500` | The Secret isn't labeled to reach the edge, or its name is wrong. | Add the `gateway-sync` label, and check the Secret name in the policy. |
+| Requests reach the origin without credentials, and the policy shows `PendingSecret` | A Secret the policy references doesn't exist, or its name is wrong. The policy is held back from the edge until it does. | Create the Secret, or fix the name in the policy. Requests aren't protected until `Accepted` is `True`. |
 | Every request returns `500` with OIDC | The identity provider was unreachable when the policy was applied. | Make sure the provider's discovery URL answers, then delete and reapply the policy. |
 | Requests reach the origin without credentials | The policy targets a different route, it was rejected as `Conflicted`, or a route-level policy replaced Basic Auth from `alb auth set`. | Check `targetRefs`, and run `datumctl describe securitypolicy`. Put every setting for a route in one policy. |
 | A redirect loop after signing in | The redirect URL doesn't match the one registered with the provider. | Make the two match exactly. |

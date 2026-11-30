@@ -57,6 +57,19 @@ spec:
       name: ALB_NAME
   rules:
     - matches:
+        - headers:
+            - name: x-forwarded-proto
+              type: Exact
+              value: http
+          path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+    - matches:
         - path:
             type: PathPrefix
             value: /api
@@ -74,6 +87,8 @@ spec:
 ```bash
 datumctl apply -f api-route.yaml
 ```
+
+The first rule redirects plain HTTP to HTTPS. Without it, the `/api` route is a longer match than the load balancer's force-HTTPS rule, so `http://HOSTNAME/api` would be served in cleartext, API keys included. Leave it out only if the load balancer doesn't serve plain HTTP.
 
 The route attaches to the load balancer's Gateway, which has the same name as the load balancer, and serves all of its hostnames.
 

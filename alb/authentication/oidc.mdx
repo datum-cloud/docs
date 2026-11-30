@@ -56,15 +56,13 @@ Use the issuer exactly as the provider's discovery document lists it. When a `jw
 
 ## Step 2: Store the client secret
 
-The Secret must use the key `client-secret` and carry the `gateway-sync` label. Save this as `oidc-secret.yaml`:
+The Secret must use the key `client-secret`. Save this as `oidc-secret.yaml`:
 
 ```yaml
 apiVersion: v1
 kind: Secret
 metadata:
   name: ALB_NAME-oidc
-  labels:
-    networking.datumapis.com/gateway-sync: "true"
 type: Opaque
 stringData:
   client-secret: YOUR_CLIENT_SECRET
@@ -116,10 +114,10 @@ Make sure your provider is up before you apply the policy. If Envoy can't load t
 | `provider.issuer` | Your provider's issuer URL |
 | `clientID`, `clientSecret` | The client from Step 1. `clientSecret` names the Secret from Step 2. |
 | `redirectURL` | Where the provider sends people back. Must match the URL registered in Step 1. Defaults to `/oauth2/callback` on the requested host. |
-| `logoutPath` | A path that clears the session cookies and redirects to `/`, such as `/logout` |
+| `logoutPath` | The path that clears the session cookies and redirects to `/`. Defaults to `/logout`, which is active even when you don't set it. |
 | `scopes` | Scopes to request. `openid` is always added. Add `email` and `profile` to get those claims. |
 | `forwardAccessToken` | Sends the provider's access token to your origin as `Authorization: Bearer` |
-| `refreshToken` | Uses the refresh token to renew the session when the access token expires, instead of sending the person to sign in again |
+| `refreshToken` | Uses the refresh token to renew the session when the access token expires, instead of sending the person to sign in again. Defaults to `true`. |
 | `cookieNames.idToken` | Fixes the ID token cookie's name, so a `jwt` block can read it. See [Restrict who can sign in](#restrict-who-can-sign-in). |
 | `passThroughAuthHeader` | Lets requests that already carry a valid `Authorization: Bearer` token skip the sign-in redirect, so scripts and services can call the same hostname as people. Needs a `jwt` block that accepts those tokens. A request with an invalid token gets `401`, not a redirect. |
 | `denyRedirect` | Returns `401` instead of a redirect for requests without a session that match given headers, such as `Accept: application/json` from a single-page app's API calls |
@@ -173,9 +171,9 @@ Find `remoteJWKS.uri` as `jwks_uri` in your provider's discovery document. Peopl
 
 ## Sessions and signing out
 
-- **The session lasts as long as the provider's tokens.** When the access token expires, Envoy refreshes it if `refreshToken` is on, or sends the person to sign in again.
+- **The session lasts as long as the provider's tokens.** When the access token expires, Envoy refreshes it unless you set `refreshToken: false`, in which case it sends the person to sign in again.
 - **Disabling someone at the provider ends their session** at the next refresh or sign-in, so within one access-token lifetime. Short access-token lifetimes, such as 5 to 15 minutes, make removal faster.
-- **Signing out** with `logoutPath` clears the cookies at the load balancer. It doesn't sign the person out of the provider, so they may sign straight back in.
+- **Signing out** clears the cookies at the load balancer. For providers that publish an `end_session_endpoint`, such as Keycloak, Okta, Microsoft Entra ID, and Auth0, it also signs the person out of the provider. Google doesn't publish one, so a person signed out of your app stays signed in at Google and may sign straight back in.
 
 ## Several sign-in policies on one hostname
 
@@ -192,7 +190,8 @@ You can run an identity provider such as Keycloak yourself. Two things to know:
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `500` on every request | The Secret is missing the `gateway-sync` label, or the provider was unreachable when the policy arrived. | Fix the label. Check the discovery URL, then delete and reapply the policy. |
+| `500` on every request | The provider was unreachable when the policy arrived. | Check the discovery URL, then delete and reapply the policy. |
+| Requests aren't redirected to sign in, and the policy shows `PendingSecret` | The Secret named in `clientSecret.name` doesn't exist. Requests aren't protected until it does. | Create the Secret, or fix the name. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `redirect_uri_mismatch` or a similar provider error | The redirect URL isn't registered with the provider. | Register `redirectURL` exactly. |
 | A redirect loop after signing in | `redirectURL` points at a different hostname than the one the person used. | Use one hostname, and set `redirectURL` to it. |
 | `401 OAuth flow failed` after signing in | The code exchange failed: a wrong client secret, a callback shared with another policy, or an issuer served through a Datum load balancer. | Check the secret, give each policy its own callback path, or host the issuer outside Datum. |

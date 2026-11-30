@@ -37,7 +37,7 @@ datumctl apply -f cors.yaml
 
 | Field | What it does |
 | --- | --- |
-| `allowOrigins` | Origins allowed to call, as `scheme://host[:port]`. A `*` matches any one part of a hostname, and `"*"` alone allows every origin. |
+| `allowOrigins` | Origins allowed to call, as `scheme://host[:port]`. A `*` matches any characters, dots included, so `https://*.example.com` also allows `https://a.b.example.com`. `"*"` alone allows every origin. |
 | `allowMethods` | Methods allowed in cross-origin requests |
 | `allowHeaders` | Request headers the page may send, such as `authorization` |
 | `exposeHeaders` | Response headers the page may read |

@@ -112,15 +112,13 @@ Each line looks like `alice:{SHA}fAYATt6GBC1fG3rV/+TsArfpfqs=`.
 
 ### Step 2: Create the Secret and the policy
 
-The Secret must use the key `.htpasswd`, have one line per user, and carry the `gateway-sync` label. Save this as `basic-auth.yaml`, with your own entries:
+The Secret must use the key `.htpasswd`, and have one line per user. Save this as `basic-auth.yaml`, with your own entries:
 
 ```yaml
 apiVersion: v1
 kind: Secret
 metadata:
   name: ALB_NAME-htpasswd
-  labels:
-    networking.datumapis.com/gateway-sync: "true"
 type: Opaque
 stringData:
   .htpasswd: |
@@ -184,7 +182,7 @@ To remove Basic Auth set up with `datumctl alb auth set`, run `datumctl alb auth
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `500` on every request | The Secret is missing the `gateway-sync` label, or the policy names the wrong Secret. | Add the label, or fix `users.name` in the policy. |
+| Requests aren't asked for a password, and the policy shows `PendingSecret` | The policy names a Secret that doesn't exist. Requests aren't protected until it does. | Create the Secret, or fix `users.name` in the policy. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `401` with the right password | The entry isn't `{SHA}`, or the hash was made from a password with a trailing newline. | Regenerate the entry with `printf '%s'`, not `echo`. |
 | No sign-in prompt | The policy isn't attached, or another policy already targets the route. | Check `targetRefs`, and run `datumctl describe securitypolicy` to look for `Conflicted`. |
 | No password needed after you add CORS, JWT, or another policy | A route-level policy replaced the Gateway-level Basic Auth from `alb auth set`. | Put `basicAuth` in the route's policy, and run `alb auth unset`. |
