@@ -4,10 +4,6 @@ description: "Create a Datum Application Load Balancer directly from Gateway API
 sidebarTitle: "Gateway API"
 ---
 
-<Note>
-**Working with this resource via an AI agent?** Datum publishes an [HTTPRoute skill](/agents/skills/httproute) for path routing, traffic splitting, redirects, and rewrites.
-</Note>
-
 Every Datum project serves the standard [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) (`gateway.networking.k8s.io/v1`). An [`HTTPProxy`](/alb/httpproxy/overview) is a convenience layer on top of it: the network services operator turns each HTTPProxy into a `Gateway` and an `HTTPRoute` with the same name. You can skip the HTTPProxy and write those resources yourself.
 
 Use the Gateway API when you:
