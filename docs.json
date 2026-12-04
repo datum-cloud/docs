@@ -124,7 +124,7 @@
                     "root": "compute/runtimes/overview",
                     "pages": [
                       "compute/runtimes/general-compute",
-                      "compute/runtimes/unikernels"
+                      "compute/runtimes/microvm"
                     ]
                   },
                   "compute/placement-and-scaling",
@@ -654,7 +654,11 @@
     },
     {
       "source": "/compute/unikernels",
-      "destination": "/compute/runtimes/unikernels"
+      "destination": "/compute/runtimes/microvm"
+    },
+    {
+      "source": "/compute/runtimes/unikernels",
+      "destination": "/compute/runtimes/microvm"
     },
     {
       "source": "/compute/publish-workloads",

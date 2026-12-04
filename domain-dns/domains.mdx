@@ -48,6 +48,8 @@ datumctl get domain DOMAIN_NAME --project your-project-id -o yaml
 
 Use the DNS record unless you can't change the domain's DNS. The HTTP token only works when the domain already serves your own content: a domain that is parked at its registrar returns the registrar's page, so the token check fails.
 
+Datum fetches the HTTP token only from public addresses. It follows up to five redirects, and each one must also lead to a public address. If the token URL or a redirect leads to a private or other non-public address, Datum doesn't fetch the token and the domain's verification condition reports `AddressNotPublic`. Serve the token from a public address, or use the DNS record if the site is reachable only privately.
+
 Datum retries verification on its own, and `status.verification.nextVerificationAttempt` shows when. For records that don't seem to take effect, see [Prove you own the domain](/alb/operations/custom-domains#prove-you-own-the-domain).
 
 ## Moving DNS hosting to Datum

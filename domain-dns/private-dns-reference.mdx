@@ -22,7 +22,7 @@ Private DNS works on every [gVPC](/galactic-vpc/overview) network, in these loca
 
 A network that spans several locations has one set of names. An Instance in one location resolves the names of Instances in the other locations on the same network.
 
-Both [runtime classes](/compute/runtimes/overview), `general-purpose` and `unikernel`, get Private DNS. Instances use the resolvers that Datum configures for them. In a `general-purpose` Instance, they're in `/etc/resolv.conf`. An app that uses its own resolver, such as a hard-coded public resolver or DNS over HTTPS, can't resolve private names.
+Both [runtime classes](/compute/runtimes/overview), `general-purpose` and `microvm`, get Private DNS. Instances use the resolvers that Datum configures for them. In a `general-purpose` Instance, they're in `/etc/resolv.conf`. An app that uses its own resolver, such as a hard-coded public resolver or DNS over HTTPS, can't resolve private names.
 
 ## Names
 

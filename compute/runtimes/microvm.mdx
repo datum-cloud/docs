@@ -1,12 +1,12 @@
 ---
-title: "Build and deploy a unikernel"
-sidebarTitle: "Unikernels"
-description: "Package your app as a unikernel image with datumctl compute build, check it for compatibility, and deploy it."
+title: "Build and deploy a MicroVM image"
+sidebarTitle: "MicroVM"
+description: "Package your app as a MicroVM image with datumctl compute build, check it for compatibility, and deploy it."
 ---
 
-The `unikernel` [runtime class](/compute/runtimes/overview) runs each Instance as a unikernel: a single-purpose virtual machine that carries only the operating system code your app uses. Unikernel Instances start in a fraction of a second and use very little overhead.
+The `microvm` [runtime class](/compute/runtimes/overview) runs each Instance in its own lightweight virtual machine with a minimal kernel. Your image carries only your app and the files it loads, so MicroVM Instances start in a fraction of a second and use very little overhead.
 
-A unikernel needs a specially packaged image. You write an ordinary Dockerfile, and `datumctl compute build` turns it into an image that Compute can boot. A plain `docker build` image doesn't boot as a unikernel.
+A MicroVM needs a specially packaged image. You write an ordinary Dockerfile, and `datumctl compute build` turns it into an image that Compute can boot. A plain `docker build` image doesn't boot in a MicroVM.
 
 <Note>
   Compute is in preview, and the `v1alpha` API can change.
@@ -19,9 +19,9 @@ A unikernel needs a specially packaged image. You write an ordinary Dockerfile, 
 - Have a container registry that you can push to, such as GitHub Container Registry or Docker Hub. `datumctl compute build` uses the registry credentials from your local Docker configuration, so run `docker login` for the registry first.
 - Have an app that listens on IPv6. Instances have IPv6 addresses only, so an app that listens only on an IPv4 address such as `0.0.0.0` is unreachable. Configure it to listen on `::` (all IPv6 addresses) instead, for example `[::]:8080`.
 
-## How a unikernel image works
+## How a MicroVM image works
 
-`datumctl compute build` builds the final stage of your Dockerfile and packages its filesystem as the unikernel's root filesystem. At boot, Compute supplies the kernel and starts your image's entrypoint with its command and arguments.
+`datumctl compute build` builds the final stage of your Dockerfile and packages its filesystem as the Instance's root filesystem. At boot, Compute supplies the kernel and starts your image's entrypoint with its command and arguments.
 
 Keep the following requirements in mind:
 
@@ -53,7 +53,7 @@ In Go, `http.ListenAndServe(":8080", handler)` listens on all IPv6 and IPv4 addr
 
 ## Check the image for compatibility
 
-Before you deploy, check that the image can boot as a unikernel. To build the image locally and analyze it, run the following command in your app's directory:
+Before you deploy, check that the image can boot in a MicroVM. To build the image locally and analyze it, run the following command in your app's directory:
 
 ```bash
 datumctl compute build --analyze .
@@ -94,7 +94,7 @@ To build the image, push it, and deploy it as a workload with a public URL, run 
 datumctl compute deploy WORKLOAD_NAME \
   --build \
   --image=IMAGE \
-  --runtime-class=unikernel \
+  --runtime-class=microvm \
   --location=us-central-1 \
   --http-port=PORT
 ```
@@ -112,7 +112,7 @@ With `--build`, the command does the following:
 3. Pushes the image to the registry without asking for confirmation.
 4. Deploys the image pinned by its digest, not by the tag.
 
-`--runtime-class=unikernel` is the default, so you can omit it. Naming the class makes the choice clear to anyone who reads the command later.
+`--runtime-class=microvm` is the default, so you can omit it. Naming the class makes the choice clear to anyone who reads the command later.
 
 The deployed workload pulls the image anonymously. If the image is in a private registry, give the workload registry credentials. For more information, see [Use images from a private registry](/compute/configuration#use-images-from-a-private-registry).
 
@@ -133,7 +133,7 @@ Separate steps are useful in CI, or when you need build arguments or a specific 
    ```bash
    datumctl compute deploy WORKLOAD_NAME \
      --image=IMAGE \
-     --runtime-class=unikernel \
+     --runtime-class=microvm \
      --location=us-central-1 \
      --http-port=PORT
    ```
@@ -148,7 +148,7 @@ To check an image that's already in a registry, run `datumctl compute build insp
 
 ## Package apps in other languages
 
-Any x86_64 Linux program can run as a unikernel if the image contains everything that the program loads. The approach depends on how the program is built:
+Any x86_64 Linux program can run in a MicroVM if the image contains everything that the program loads. The approach depends on how the program is built:
 
 - **Compiled languages, such as Go and Rust:** Copy the compiled binary into a minimal final stage. A statically linked binary needs no other files.
 - **Dynamically linked programs:** Copy the dynamic loader and each shared library that the program links against. `datumctl compute build --analyze` lists missing libraries, and `--fix` adds `COPY` lines for them.
@@ -156,7 +156,7 @@ Any x86_64 Linux program can run as a unikernel if the image contains everything
 
 ## Limitations
 
-In addition to the [limitations that apply to all of Compute](/compute/limitations-and-roadmap), the `unikernel` runtime class has the following limitations:
+In addition to the [limitations that apply to all of Compute](/compute/limitations-and-roadmap), the `microvm` runtime class has the following limitations:
 
 - Images must be packaged with `datumctl compute build`, and must target x86_64.
 - The root filesystem is held in memory. The unpacked image counts against the Instance's 2 GiB of memory.

@@ -35,7 +35,7 @@ flowchart TB
     ENV["Envoy Gateway → Envoy<br/>ALB"]
     GAL["Galactic<br/>gVPC networks"]
     KATA["kata-provider → Kata VMs<br/>general-purpose Instances"]
-    UNI["unikernel provider<br/>unikernel Instances"]
+    UNI["MicroVM provider<br/>microvm Instances"]
     DNS["Authoritative DNS<br/>anycast"]
   end
 
@@ -113,7 +113,7 @@ Each product is a set of resources plus the controllers that reconcile them. Con
 | `NetworkLoadBalancer`, `NetworkLoadBalancerRoute` | network services operator and [Galactic](/platform/galactic) | Public IPv6 addresses and health-checked forwarding to your Instances, as your [NLB](/nlb/overview) |
 | `Network` | network services operator and [Galactic](/platform/galactic) | Your [gVPC](/galactic-vpc/overview) network |
 | `Workload` with the `general-purpose` runtime class | Compute controllers and [kata-provider](https://github.com/datum-labs/kata-provider) | Each Instance as a container in its own virtual machine, with [Kata Containers](https://katacontainers.io) |
-| `Workload` with the `unikernel` runtime class | Compute controllers and the [unikernel](/compute/runtimes/unikernels) provider | Each Instance as a unikernel |
+| `Workload` with the `microvm` runtime class | Compute controllers and the [MicroVM](/compute/runtimes/microvm) provider | Each Instance in its own MicroVM |
 | `DNSZone`, `DNSRecordSet` | DNS controllers | Records on Datum's anycast [authoritative DNS](/domain-dns/dns) |
 
 Each runtime class has its own provider, released and operated separately, so a fault in one class can't take down the other. For example, kata-provider only acts on Instances of the `general-purpose` class. It runs each one as a Kubernetes Pod in a Kata virtual machine, so every Instance gets its own kernel. See [Runtimes](/compute/runtimes/overview).

@@ -95,7 +95,7 @@ The only thing two customers' Instances share is the hypervisor underneath. Insi
 A *runtime class* is a way of running an Instance. Each class is a published contract about its isolation, which images it runs, and how fast its Instances start. Datum offers two:
 
 - **General purpose** runs any standard Linux container image, unchanged, inside a lightweight virtual machine built with [Kata Containers](https://katacontainers.io). Datum's [kata-provider](https://github.com/datum-labs/kata-provider) uses Cloud Hypervisor, which reserves far less memory for each virtual machine than QEMU, so more Instances fit on each host.
-- **Unikernel** runs your app as a [unikernel](/compute/runtimes/unikernels): a single-purpose virtual machine that contains your app and only the operating system code it uses, built on [Unikraft](https://unikraft.org/).
+- **MicroVM** runs your app in its own [lightweight virtual machine](/compute/runtimes/microvm) with a minimal kernel, built on [Unikraft](https://unikraft.org/).
 
 Each class has its own provider, released and operated separately, so a fault in one class can't take down the other. To read the contracts, run `datumctl get runtimeclasses`, or `datumctl get runtimeclass CLASS_NAME -o yaml` for the full detail. To compare the classes, see [Choose a runtime class](/compute/runtimes/overview).
 
@@ -114,12 +114,12 @@ Isolation is the foundation, and gVPC carries it to the network. On top of both,
 
 Virtual machines used to mean slow starts and wasted memory. Compute avoids both:
 
-- **Millisecond starts.** Once its image is on the host, a unikernel Instance boots in tens of milliseconds. A unikernel carries only the code your app uses, so there's very little to boot and very little memory to hold.
-- **Idle Instances give memory back.** The platform parks an idle unikernel Instance into a snapshot and restores it on its next request. The Instance keeps its state without holding the host's memory while it waits.
+- **Millisecond starts.** Once its image is on the host, a MicroVM Instance boots in tens of milliseconds. The kernel is minimal and the image carries only your app, so there's very little to boot and very little memory to hold.
+- **Idle Instances give memory back.** The platform parks an idle MicroVM Instance into a snapshot and restores it on its next request. The Instance keeps its state without holding the host's memory while it waits.
 - **Dense, lightweight virtual machines.** The `general-purpose` class uses a lightweight hypervisor, so each virtual machine costs little memory beyond what your app uses.
 - **Right-sized Instances.** Every Instance has a named *instance type* from one catalog, so what you ask for, what your quota reserves, and what the Instance gets always match. To see the sizes available to your project, run `datumctl get instancetypes`.
 - **Scale where it's needed.** Each placement scales on its own, in its own location. Add Instances in the locations that are busy without growing the ones that aren't. See [Placement and scaling](/compute/placement-and-scaling).
-- **The right tier for each job.** Run bursty, short-lived services on the unikernel class, and long-running services that need full Linux on `general-purpose`, in the same project and on the same network.
+- **The right tier for each job.** Run bursty, short-lived services on the `microvm` class, and long-running services that need full Linux on `general-purpose`, in the same project and on the same network.
 
 ## How isolation and operations build gVPC-connected Compute
 

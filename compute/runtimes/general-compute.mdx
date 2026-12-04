@@ -45,7 +45,7 @@ Replace the following:
 - `LOCATION`: one or more locations, separated by commas, such as `us-central-1,us-east-1`.
 - `PORT`: the port that your container serves HTTP on. To run the workload without a public URL, omit `--http-port`.
 
-Always pass `--runtime-class=general-purpose` when you create the workload. Without it, Datum uses the `unikernel` class, and a standard image doesn't boot.
+Always pass `--runtime-class=general-purpose` when you create the workload. Without it, Datum uses the `microvm` class, and a standard image doesn't boot.
 
 ## Deploy from a manifest
 

@@ -10,7 +10,7 @@ A shell session connects you to a container of a running Instance, so you can ru
   Compute is in preview, and the `v1alpha` API can change.
 </Note>
 
-A `general-purpose` Instance runs in its own virtual machine, so a shell session reaches a real container through that isolation boundary. `datumctl compute exec` also works on `unikernel` Instances, but it can run only programs that your image includes, and a `unikernel` image has no shell unless you add one. The portal **Shell** tab is for `general-purpose` Instances. For more about the two classes, see [Choose a runtime class](/compute/runtimes/overview).
+A `general-purpose` Instance runs in its own virtual machine, so a shell session reaches a real container through that isolation boundary. `datumctl compute exec` also works on `microvm` Instances, but it can run only programs that your image includes, and a `microvm` image has no shell unless you add one. The portal **Shell** tab is for `general-purpose` Instances. For more about the two classes, see [Choose a runtime class](/compute/runtimes/overview).
 
 ## How a session works
 
@@ -74,7 +74,7 @@ Select **Close shell** to end the session and stop the command. Leaving the page
   ```
 
   For more on installing and upgrading plugins, see [Using plugins](/datumctl/plugins/using-plugins).
-- Deploy a workload with at least one `Available` Instance. On a `unikernel` workload, the image must include the program that you run, such as a shell. For more information, see [Run a container image](/compute/runtimes/general-compute) or [Build and deploy a unikernel](/compute/runtimes/unikernels).
+- Deploy a workload with at least one `Available` Instance. On a `microvm` workload, the image must include the program that you run, such as a shell. For more information, see [Run a container image](/compute/runtimes/general-compute) or [Build and deploy a MicroVM image](/compute/runtimes/microvm).
 
 ### Open an interactive shell
 

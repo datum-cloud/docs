@@ -106,3 +106,13 @@ Each client reaches the Datum location nearest to it, and [Envoy](/platform/envo
 ## Permission errors
 
 A command that fails with a permission error rather than a not-found means your account cannot act on that resource in this project. Ask whoever administers the project; there is nothing to change on the load balancer.
+
+## Still stuck? Ask Patch
+
+If the steps above don't find the cause, ask Patch, Datum's own assistant, before you keep guessing. Patch uses the diagnostic tools of the Datum services in your project and works with your account's permissions. People and agents can both run it:
+
+```bash
+datumctl assistant chat "Why is the load balancer my-app not serving?"
+```
+
+Patch doesn't change anything without your approval. If `datumctl assistant` isn't installed, see [AI assistant](/datumctl/ai/assistant).

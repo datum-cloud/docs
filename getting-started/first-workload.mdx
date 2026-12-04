@@ -34,7 +34,7 @@ This page deploys [draw.io](https://www.drawio.com/), an open source diagramming
     The flags do the following:
 
     - `--image`: the container image to run, pinned to a draw.io release. Compute requires the registry host in the image reference, such as `docker.io`.
-    - `--runtime-class=general-purpose`: runs the image as a standard container in a lightweight virtual machine. Without this flag, Datum uses the `unikernel` class, which needs a [specially packaged image](/compute/runtimes/unikernels). To compare the two, see [Choose a runtime class](/compute/runtimes/overview).
+    - `--runtime-class=general-purpose`: runs the image as a standard container in a lightweight virtual machine. Without this flag, Datum uses the `microvm` class, which needs a [specially packaged image](/compute/runtimes/microvm). To compare the two, see [Choose a runtime class](/compute/runtimes/overview).
     - `--location=us-central-1`: runs one Instance in Dallas.
     - `--http-port=8080`: attaches an ALB to the workload and publishes port `8080`, where draw.io serves HTTP.
 
@@ -109,6 +109,6 @@ This page deploys [draw.io](https://www.drawio.com/), an open source diagramming
 
 - To deploy your own image, make it listen on `::` (IPv6), not `0.0.0.0`, and serve plain HTTP. See [IPv6 readiness](/compute/troubleshooting#ipv6-readiness). During the preview, Instances have no persistent disks and no readiness checks. For details, see [Compute limitations](/compute/limitations-and-roadmap#limitations).
 - To pass configuration and secrets to a workload, see [Compute configuration](/compute/configuration).
-- To package your own app as a fast-starting unikernel, see [Unikernels](/compute/runtimes/unikernels).
+- To run your own app in a fast-starting MicroVM, see [MicroVM](/compute/runtimes/microvm).
 - To run in more locations or with more Instances, see [Placement and scaling](/compute/placement-and-scaling).
 - To learn how Datum's control plane turns your resources into running Instances, DNS, and load balancers, see [Platform API](/platform/kubernetes).

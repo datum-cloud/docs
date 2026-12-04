@@ -10,7 +10,7 @@ description: "Turn a Dockerfile into an image Datum Compute can run, check it fo
 datumctl compute build .
 ```
 
-`build` is for workloads on the `unikernel` runtime class, the default. That class doesn't run the image as a normal container. It boots the image as a [unikernel](/compute/runtimes/unikernels), which gives each Instance its own virtual machine with container-like density and startup speed. `build` packages your Dockerfile into the artifact that runtime boots from, and validates it against unikernel requirements in the same step. A missing shared library or the wrong architecture shows up as a build-time error instead of a workload that never comes up.
+`build` is for workloads on the `microvm` runtime class, the default. That class doesn't run the image as a normal container. It boots the image in a [MicroVM](/compute/runtimes/microvm), which gives each Instance its own virtual machine with container-like density and startup speed. `build` packages your Dockerfile into the artifact that runtime boots from, and validates it against MicroVM requirements in the same step. A missing shared library or the wrong architecture shows up as a build-time error instead of a workload that never comes up.
 
 Workloads on the `general-purpose` runtime class run standard container images, so they don't need `build`. Push the image with the tools that you already use. For more information, see [Choose a runtime class](/compute/runtimes/overview).
 
@@ -59,7 +59,7 @@ datumctl compute build --output ./compute-image.tar .
 
 ## Checking compatibility before you package it
 
-`--analyze` inspects the built entrypoint for problems that only show up once Compute's unikernel runtime tries to boot the image. Examples include a binary built for the wrong architecture, a startup script whose interpreter is missing, or a shared library the final stage never copied in:
+`--analyze` inspects the built entrypoint for problems that only show up once the MicroVM runtime tries to boot the image. Examples include a binary built for the wrong architecture, a startup script whose interpreter is missing, or a shared library the final stage never copied in:
 
 ```bash
 datumctl compute build --analyze .

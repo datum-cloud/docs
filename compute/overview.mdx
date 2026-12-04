@@ -1,7 +1,7 @@
 ---
 title: "Compute"
 sidebarTitle: "Overview"
-description: "Run your apps as isolated Instances in Datum Cloud locations, from a standard container image or a fast-starting unikernel. Instances are IPv6 only."
+description: "Run your apps as isolated Instances in Datum Cloud locations, from a standard container image or a fast-starting MicroVM. Instances are IPv6 only."
 ---
 
 <Note>
@@ -20,7 +20,7 @@ Compute is a good fit if you want to:
 
 - Run an HTTP service or API in more than one location without operating servers.
 - Deploy a container image you already build, with virtual machine isolation.
-- Start small, purpose-built services in a fraction of a second as unikernels.
+- Start small, purpose-built services in a fraction of a second in MicroVMs.
 
 ## How it works
 
@@ -48,7 +48,7 @@ Each Instance reports its own status, and the workload summarizes the status of 
 | Placement | A named set of locations and the minimum number of Instances to run in each one. |
 | Location | A Datum Cloud region where Instances run, such as `us-central-1` (Dallas). |
 | Instance | One running copy of your workload in one location. Each Instance has 1 vCPU and 2 GiB of memory. |
-| Runtime class | The execution tier for a workload's Instances: `general-purpose` or `unikernel`. You choose it when you create the workload. |
+| Runtime class | The execution tier for a workload's Instances: `general-purpose` or `microvm`. You choose it when you create the workload. |
 | Network | The private network your Instances attach to. `datumctl compute deploy` uses a network named `default`. |
 | ALB | Datum's [Application Load Balancer](/alb/overview), which serves public HTTP and HTTPS traffic to your workload's Instances. |
 | NLB | Datum's [Network Load Balancer](/nlb/overview), which forwards public TCP and UDP traffic to your workload's Instances. |
@@ -58,9 +58,9 @@ Each Instance reports its own status, and the workload summarizes the status of 
 Compute offers two runtime classes. Both give each Instance its own kernel.
 
 - **General purpose (`general-purpose`):** Runs standard Linux container images without changes. Instances take several seconds to start.
-- **Unikernel (`unikernel`):** Runs a specially packaged image as a unikernel that starts in a fraction of a second, with very little overhead per Instance. You package the image with `datumctl compute build`.
+- **MicroVM (`microvm`):** Runs a specially packaged image in a MicroVM that starts in a fraction of a second, with very little overhead per Instance. You package the image with `datumctl compute build`.
 
-If you don't name a runtime class, Datum uses `unikernel`. For a detailed comparison, see [Choose a runtime class](/compute/runtimes/overview).
+If you don't name a runtime class, Datum uses `microvm`. For a detailed comparison, see [Choose a runtime class](/compute/runtimes/overview).
 
 ## Ways to work with Compute
 
@@ -78,13 +78,13 @@ Compute and gVPC are IPv6 only. An app that listens only on IPv4, such as `0.0.0
     Deploy draw.io with one command and open it through Datum's ALB.
   </Card>
   <Card title="Choose a runtime class" icon="scale-balanced" href="/compute/runtimes/overview">
-    Compare the general-purpose and unikernel tiers.
+    Compare the general-purpose and MicroVM tiers.
   </Card>
   <Card title="Run a container image" icon="box" href="/compute/runtimes/general-compute">
     Run a standard Linux container on general-purpose Instances.
   </Card>
-  <Card title="Build and deploy a unikernel" icon="bolt" href="/compute/runtimes/unikernels">
-    Package your app as a unikernel with `datumctl compute build`.
+  <Card title="Build and deploy a MicroVM image" icon="bolt" href="/compute/runtimes/microvm">
+    Package your app for the MicroVM runtime with `datumctl compute build`.
   </Card>
   <Card title="Configure a workload" icon="sliders" href="/compute/configuration">
     Set environment variables and mount ConfigMaps and Secrets.

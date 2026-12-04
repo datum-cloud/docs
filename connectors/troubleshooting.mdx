@@ -17,3 +17,13 @@ description: "How to find and fix problems with Connectors and Tunnels. Document
 <Card title="Connectors limitations and roadmap" icon="map" href="/connectors/limitations-and-roadmap">
   See what Connectors doesn't support yet and what Datum is building next.
 </Card>
+
+## Still stuck? Ask Patch
+
+If you're stuck, ask Patch, Datum's own assistant, before you keep guessing. Patch uses the diagnostic tools of the Datum services in your project and works with your account's permissions. People and agents can both run it:
+
+```bash
+datumctl assistant chat "Why isn't my connector working?"
+```
+
+Patch doesn't change anything without your approval. If `datumctl assistant` isn't installed, see [AI assistant](/datumctl/ai/assistant). To see which Datum services Patch can use in your project, run `datumctl assistant card`.

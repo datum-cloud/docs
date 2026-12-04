@@ -41,7 +41,7 @@ Each Instance uses the following quota:
 - 1 vCPU
 - 2 GiB (2,048 MiB) of memory
 
-Quota is shared across [runtime classes](/compute/runtimes/overview). A `general-purpose` Instance and a `unikernel` Instance use the same amount.
+Quota is shared across [runtime classes](/compute/runtimes/overview). A `general-purpose` Instance and a `microvm` Instance use the same amount.
 
 ### Check your quota
 
@@ -88,7 +88,7 @@ The following table lists fixed limits:
 | Size of each referenced ConfigMap or Secret | 256 KiB |
 | Total size of referenced ConfigMaps and Secrets for a workload in one location | 1 MiB |
 | ALBs attached to each workload with `datumctl compute deploy` | 1, on one port |
-| Unikernel image size | The unpacked image must fit in the Instance's 2 GiB of memory, along with the app. |
+| MicroVM image size | The unpacked image must fit in the Instance's 2 GiB of memory, along with the app. |
 | Open shell sessions per Instance | 3 |
 | Open shell sessions per project | 10 by default. Datum can grant a project more. |
 

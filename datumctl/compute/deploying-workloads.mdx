@@ -19,7 +19,7 @@ datumctl compute deploy api \
 </Note>
 
 <Warning>
-  A new workload without `--runtime-class` runs on the `unikernel` runtime class. For that class, `--image` must point to an image produced by `datumctl compute build`, not a standard OCI image from `docker build` — see [Building images](/datumctl/compute/building-images). To run a standard container image unchanged, add `--runtime-class=general-purpose` — see [Choose a runtime class](/compute/runtimes/overview).
+  A new workload without `--runtime-class` runs on the `microvm` runtime class. For that class, `--image` must point to an image produced by `datumctl compute build`, not a standard OCI image from `docker build`. See [Building images](/datumctl/compute/building-images). To run a standard container image unchanged, add `--runtime-class=general-purpose`. See [Choose a runtime class](/compute/runtimes/overview).
 </Warning>
 
 If a workload named `api` doesn't exist, this command creates it with one [placement](/compute/placement-and-scaling) named `default` that spans both locations, runs at least two Instances in each location, and attaches Datum's ALB to it. If you run the same command again with a new `--image`, it updates the existing workload. Like `datumctl apply`, `deploy` creates or updates.
@@ -34,7 +34,7 @@ If a workload named `api` doesn't exist, this command creates it with one [place
 | `--location-selector` | Every location whose topology labels match a selector (`topology.datum.net/region=us-east-1`). |
 | `--min` | Minimum Instances per location (default `1`). |
 | `--instance-type` | Instance type (default `datumcloud/d1-standard-2`). |
-| `--runtime-class` | `general-purpose` or `unikernel`. Defaults to `unikernel`, and can't be changed after the workload is created. |
+| `--runtime-class` | `general-purpose` or `microvm`. Defaults to `microvm`, and can't be changed after the workload is created. |
 | `--network` | Network a new workload attaches to (default `default`). Can't be changed after the workload is created. |
 | `--http-port` | Port the container serves plain HTTP on. Attaches Datum's ALB to the workload. |
 | `--no-http` | Remove the workload's ALB. |

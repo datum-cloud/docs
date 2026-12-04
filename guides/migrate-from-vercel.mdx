@@ -1,7 +1,7 @@
 ---
 title: "Migrate from Vercel to Compute"
 sidebarTitle: "Migrate from Vercel"
-description: "Move a Node server-rendered app from Vercel to a Datum Compute workload: package it as a unikernel, move environment variables into a Secret, deploy, switch your domain, and replace Vercel-only features."
+description: "Move a Node server-rendered app from Vercel to a Datum Compute workload: package it for the MicroVM runtime, move environment variables into a Secret, deploy, switch your domain, and replace Vercel-only features."
 ---
 
 {/* Draft. Source: the migrate-from-vercel-to-datum-compute recipe (agents.datum.net/recipes), rewritten against the current Compute, ALB and datumctl pages.
@@ -11,16 +11,16 @@ description: "Move a Node server-rendered app from Vercel to a Datum Compute wor
   Compute is in preview, and the `v1alpha` API can change.
 </Note>
 
-This guide moves a Node server-rendered app from Vercel to a Compute workload on the `unikernel` runtime class. When you finish, your app runs as a unikernel with its secrets, a public URL, a rollback path, and deploys from CI.
+This guide moves a Node server-rendered app from Vercel to a Compute workload on the `microvm` runtime class. When you finish, your app runs in a MicroVM with its secrets, a public URL, a rollback path, and deploys from CI.
 
-A unikernel is a single-purpose virtual machine that carries only the operating system code your app uses. It starts in a fraction of a second. You write an ordinary Dockerfile, and `datumctl compute build` packages it into an image that Compute can boot. For more information, see [Build and deploy a unikernel](/compute/runtimes/unikernels).
+A MicroVM is a lightweight virtual machine with a minimal kernel. It starts in a fraction of a second. You write an ordinary Dockerfile, and `datumctl compute build` packages it into an image that Compute can boot. For more information, see [Build and deploy a MicroVM image](/compute/runtimes/microvm).
 
 ## How Vercel concepts map to Compute
 
 | Vercel | Datum |
 | --- | --- |
 | Project | A Datum project, plus one workload for each app and environment |
-| Build on push | You build and push a unikernel image with `datumctl compute build`, for example in GitHub Actions |
+| Build on push | You build and push a MicroVM image with `datumctl compute build`, for example in GitHub Actions |
 | Deployment | A rollout to a new image tag |
 | Environment variables | A Secret, imported with `--env-from-secret` |
 | `vercel.app` URL | A `*.datumproxy.net` URL that `deploy` prints |
@@ -43,7 +43,7 @@ A unikernel is a single-purpose virtual machine that carries only the operating 
 ## Migrate the app
 
 <Steps>
-  <Step title="Package the app as a unikernel image">
+  <Step title="Package the app as a MicroVM image">
     Vercel builds your app for you. On Compute, you provide the image. The following `Dockerfile.datum` builds an Astro app with the Node adapter. `datumctl compute build` uses `Dockerfile.datum` if it exists, and `Dockerfile` otherwise. Adjust the build output paths and the `CMD` for your framework:
 
     ```dockerfile Dockerfile.datum
@@ -72,7 +72,7 @@ A unikernel is a single-purpose virtual machine that carries only the operating 
     - **Serve plain HTTP on one port.** The load balancer terminates TLS. You pass the port as `--http-port` when you deploy.
     - **Keep secrets out of the image.** Add `.env*` to `.dockerignore`. Secrets arrive at runtime from a Secret.
     - **Tag every build with a new, unique tag.** Datum doesn't replace an Instance when the image tag is unchanged, so a moved tag does nothing.
-    - **Keep the final image small.** A unikernel holds its root filesystem in memory, and the unpacked image counts against the Instance's 2 GiB of memory. Run `npm prune --omit=dev`, as the Dockerfile does, and copy only what the server needs.
+    - **Keep the final image small.** A MicroVM holds its root filesystem in memory, and the unpacked image counts against the Instance's 2 GiB of memory. Run `npm prune --omit=dev`, as the Dockerfile does, and copy only what the server needs.
     - **Include everything the app loads.** The final stage needs Node, its shared libraries, and any native modules. A native module such as `sharp` loads shared libraries at runtime.
 
     Check the image for compatibility before you push it. The analysis reports a missing library, a wrong architecture, or an entrypoint that needs a shell the image doesn't include:
@@ -129,7 +129,7 @@ A unikernel is a single-purpose virtual machine that carries only the operating 
           --image=ghcr.io/ORG/APP:v1.0.0 \
           --location=us-central-1 \
           --http-port=4321 \
-          --runtime-class=unikernel \
+          --runtime-class=microvm \
           --env="HOST=::" \
           --env-from-secret=APP-secrets \
           --yes
@@ -144,7 +144,7 @@ A unikernel is a single-purpose virtual machine that carries only the operating 
           --image=ghcr.io/ORG/APP:v1.0.0 \
           --location=us-central-1 \
           --http-port=4321 \
-          --runtime-class=unikernel \
+          --runtime-class=microvm \
           --env="HOST=::" \
           --env-from-secret=APP-secrets \
           --yes
@@ -154,7 +154,7 @@ A unikernel is a single-purpose virtual machine that carries only the operating 
       </Tab>
     </Tabs>
 
-    `unikernel` is the default runtime class, and naming it makes the choice clear to anyone who reads the command later. A workload keeps its runtime class. To change it, deploy under a new name and destroy the old workload.
+    `microvm` is the default runtime class, and naming it makes the choice clear to anyone who reads the command later. A workload keeps its runtime class. To change it, deploy under a new name and destroy the old workload.
 
     The last line of the output is the public URL. For the locations that your project can use, see [Placement and scaling](/compute/placement-and-scaling#locations).
   </Step>
@@ -252,7 +252,7 @@ Check each feature that your app uses. The examples use Astro and Node, and the 
 | Vercel Cron | Replace it with a GitHub Actions `schedule` workflow that calls a protected endpoint with a bearer secret. Compute has no scheduler. |
 | BotID | It works only behind Vercel's edge. Replace it, for example with a honeypot field, a minimum form-fill time, and a rate limit for each IP address. |
 | Runtime Cache (`@vercel/functions`) | Use another cache driver. An in-memory driver is fine for one replica. Invalidation reaches only the Instance that receives it, so use a shared store before you scale out. |
-| Image Optimization | The `sharp` image service of Astro can work in the unikernel, but `--analyze` can't confirm it, because `sharp` loads its libraries at runtime. After you deploy, request a page or route that resizes an image with `sharp`, and check that it returns the image. |
+| Image Optimization | The `sharp` image service of Astro can work in a MicroVM, but `--analyze` can't confirm it, because `sharp` loads its libraries at runtime. After you deploy, request a page or route that resizes an image with `sharp`, and check that it returns the image. |
 | `VERCEL_*` variables | Remove them. Read your own variables or the request hostname instead. |
 
 <Tip>
@@ -264,7 +264,7 @@ Check each feature that your app uses. The examples use Astro and Node, and the 
 - Preview URLs for each branch aren't available.
 - Vercel-managed features such as Edge and Serverless Functions, ISR and its cache, Analytics, and Web Vitals have no direct equivalent. Check each one that your app uses.
 - With more than one replica, the cache and any in-memory state are no longer shared. Add a shared store before you scale out.
-- The unikernel holds its root filesystem in memory, and Instances have 1 vCPU and 2 GiB of memory. If your app needs more memory or a large filesystem, it doesn't fit. For all limits, see [Unikernel limitations](/compute/runtimes/unikernels#limitations).
+- A MicroVM holds its root filesystem in memory, and Instances have 1 vCPU and 2 GiB of memory. If your app needs more memory or a large filesystem, it doesn't fit. For all limits, see [MicroVM limitations](/compute/runtimes/microvm#limitations).
 - Use scoped tokens in the Secret, not personal ones, before you move real traffic.
 
 ## Troubleshooting
@@ -274,9 +274,9 @@ Check each feature that your app uses. The examples use Astro and Node, and the 
 | The app starts but never answers, and the edge returns `503` | The server is bound to `0.0.0.0`. Redeploy with the app listening on `::`, for example with `--env="HOST=::"`. |
 | `Unsupported value` for a location | Datum rejects locations that your project can't use, and the error lists the ones that it accepts. Use one of those. |
 | The image won't pull | The registry package is private. Make it public, or configure a pull Secret. |
-| The workload doesn't boot a plain `docker build` image | The unikernel runtime class needs an image built with `datumctl compute build`. Rebuild and push the image with that command. |
+| The workload doesn't boot a plain `docker build` image | The `microvm` runtime class needs an image built with `datumctl compute build`. Rebuild and push the image with that command. |
 | The Secret has `[SENSITIVE]` values | `vercel env pull` can't export Sensitive variables. Get the real values, then run the placeholder check again. |
-| The Instance stays `Starting` | The program exited at startup, and the unikernel doesn't report crash details. Run `datumctl compute build --analyze .` to find a missing library, a wrong architecture, or a missing shell. Also check that the app can start with its variables set. |
+| The Instance stays `Starting` | The program exited at startup, and the MicroVM doesn't report crash details. Run `datumctl compute build --analyze .` to find a missing library, a wrong architecture, or a missing shell. Also check that the app can start with its variables set. |
 | An HTML error page right after a deploy | The rollout is still in progress. Poll a health route until it returns `200`. |
 | `401` on every URL | Basic authentication is on. Send credentials, or remove it with `datumctl alb auth unset APP`. |
 | A Secret change has no effect | Instances read a Secret only at start. Run `datumctl compute restart APP`. |

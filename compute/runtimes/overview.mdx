@@ -1,7 +1,7 @@
 ---
 title: "Choose a runtime class"
 sidebarTitle: "Runtimes"
-description: "Compare the general-purpose and unikernel runtime classes, and learn how to select one for a workload."
+description: "Compare the general-purpose and MicroVM runtime classes, and learn how to select one for a workload."
 ---
 
 A runtime class is the execution tier that a workload's Instances run in. Compute offers two classes, and each one trades image compatibility against startup speed and overhead. You choose the class when you create a workload, and you can't change it later.
@@ -14,10 +14,10 @@ A runtime class is the execution tier that a workload's Instances run in. Comput
 
 The following table compares the two classes:
 
-| Feature | General purpose | Unikernel |
+| Feature | General purpose | MicroVM |
 | --- | --- | --- |
-| Class name | `general-purpose` | `unikernel` (the default) |
-| Isolation | Each Instance runs in its own lightweight virtual machine with its own kernel. | Each Instance runs as its own unikernel in its own virtual machine. The Instance carries only the operating system code that its app uses. |
+| Class name | `general-purpose` | `microvm` (the default) |
+| Isolation | Each Instance runs in its own lightweight virtual machine with its own kernel. | Each Instance runs in its own lightweight virtual machine with a minimal kernel. |
 | Images | Standard Linux container images, without changes. Includes images that need a full filesystem, dynamic linking, or credentials to pull. | Images packaged with `datumctl compute build`. A plain `docker build` image doesn't boot. |
 | Startup time | Several seconds, mostly spent booting a kernel and pulling the image. | A fraction of a second after the image is pulled. |
 | Overhead per Instance | Higher | Very low |
@@ -36,14 +36,14 @@ Choose `general-purpose` in the following cases:
 - You want to run an existing container image without repackaging it.
 - Your app needs extra Linux capabilities, setuid binaries, or a large filesystem.
 
-Choose `unikernel` in the following cases:
+Choose `microvm` in the following cases:
 
 - Startup time and per-Instance overhead matter, such as for bursty or short-lived services.
 - Your app is a self-contained binary, such as a Go or Rust program, or a small interpreted app whose runtime and libraries fit in memory.
 
 ## Select a runtime class
 
-If you don't set a runtime class, Datum uses `unikernel`. To run a standard container image, set the class to `general-purpose` explicitly.
+If you don't set a runtime class, Datum uses `microvm`. To run a standard container image, set the class to `general-purpose` explicitly.
 
 To select a class with `datumctl`, pass the `--runtime-class` flag when you create the workload:
 
@@ -59,7 +59,7 @@ Replace the following:
 - `WORKLOAD_NAME`: a name for your workload.
 - `IMAGE`: the full image reference, including the registry host, such as `ghcr.io/example/app:1.0`.
 - `LOCATION`: the location to run in, such as `us-central-1`.
-- `RUNTIME_CLASS`: `general-purpose` or `unikernel`.
+- `RUNTIME_CLASS`: `general-purpose` or `microvm`.
 
 To select a class in a manifest, set `spec.template.spec.runtime.class`:
 
@@ -111,7 +111,7 @@ To see the features that a class serves, run the following command:
 datumctl get runtimeclass RUNTIME_CLASS -o yaml
 ```
 
-Replace `RUNTIME_CLASS` with `general-purpose` or `unikernel`. The `spec.capabilities.features` list names every optional feature that the class serves. Datum rejects a workload that uses a feature missing from this list.
+Replace `RUNTIME_CLASS` with `general-purpose` or `microvm`. The `spec.capabilities.features` list names every optional feature that the class serves. Datum rejects a workload that uses a feature missing from this list.
 
 ## Change a workload's runtime class
 
@@ -130,4 +130,4 @@ Today, `us-central-1`, `us-east-1`, and `us-west-1` serve both classes. If you p
 ## What's next
 
 - To run a standard container image, see [Run a container image](/compute/runtimes/general-compute).
-- To package your own app as a unikernel, see [Build and deploy a unikernel](/compute/runtimes/unikernels).
+- To package your own app for the MicroVM runtime, see [Build and deploy a MicroVM image](/compute/runtimes/microvm).
