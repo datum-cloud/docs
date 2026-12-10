@@ -111,6 +111,7 @@ func main() {
 				return err
 			}
 			req.Header.Set("Authorization", "Bearer "+token)
+			req.Header.Set("User-Agent", plugin.UserAgent(manifest.Name, manifest.Version))
 
 			resp, err := http.DefaultClient.Do(req)
 			if err != nil {
@@ -147,6 +148,19 @@ func main() {
 | `Session` | `DATUM_SESSION` | Active session name (may be empty). |
 
 `plugin.Token()` runs the credentials helper (`$DATUM_CREDENTIALS_HELPER auth get-token`, adding `--session` when a session is active) and returns the token. Because tokens are short-lived, fetch one immediately before each request rather than caching it.
+
+### Identify your plugin
+
+Send a `User-Agent` header on every Datum Cloud API request. The activity log labels each change with the client that made it from this header alone. It recognizes the `datumctl-<name>` prefix as a datumctl plugin, so a request without the header shows up as an unknown client.
+
+`plugin.UserAgent(name, version)` returns the header value in the form `datumctl-<name>/<version> (<os>/<arch>)`. Pass your manifest's name and version:
+
+```go
+req.Header.Set("User-Agent", plugin.UserAgent(manifest.Name, manifest.Version))
+// datumctl-dns/v0.1.0 (linux/amd64)
+```
+
+The SDK converts the name to lowercase and replaces characters other than letters, digits and hyphens with hyphens. An empty version becomes `dev`. Plugins written in other languages should send the same `datumctl-<name>/<version> (<os>/<arch>)` value.
 
 ## Building and testing locally
 
