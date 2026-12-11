@@ -7,6 +7,20 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 11, 2026" description="DNS and domains" tags={["Fix"]}>
+  ## Record sets follow a move to another zone
+
+  The dns [v0.21.0](https://github.com/datum-cloud/dns/releases/tag/v0.21.0) release fixes record sets that move to another zone in the same project, taking effect once the release is deployed. A moved record set is then served from the new zone and removed from the old one. Before, Datum kept serving it from the old zone and never from the new one.
+
+  This hit records a gateway writes for you. A record for `app.sub.example.com` that started in `example.com` and moved to `sub.example.com` once that zone's domain verified resolved nowhere.
+
+  Some gaps remain open. If the new zone doesn't serve yet, the name stops resolving until it does. Deleting the old zone right after a move can delete the record set. If Datum's DNS service restarts during a move, the old record can stay served next to the new one.
+
+  See [Authoritative DNS](/domain-dns/dns).
+
+  Details: [A record set moved to another zone is never served from it](https://github.com/datum-cloud/dns/issues/620) (#620), [Records follow a move to another zone](https://github.com/datum-cloud/dns/pull/621) (#621)
+</Update>
+
 <Update label="December 3, 2026" description="Networking" tags={["New", "Early access"]}>
   ## Public IPv4 for NLBs in the portal
 
