@@ -50,3 +50,6 @@ webhooks?
 [Uu]nikernel
 rollout
 TTLs
+envtest
+Jsonnet
+Pulumi

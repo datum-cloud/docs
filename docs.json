@@ -283,6 +283,14 @@
                 "expanded": false
               }
             ]
+          },
+          {
+            "group": "Engineering handbook",
+            "pages": [
+              "engineering/sdlc",
+              "engineering/pull-requests-need-issues"
+            ],
+            "expanded": false
           }
         ]
       },
