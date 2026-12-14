@@ -117,7 +117,7 @@ Add `-o json`, `-o yaml`, or `-o name` to print the new organization instead of 
 
 ### Terms and account checks
 
-Creating your first organization means agreeing to Datum's Terms of Service and Privacy Policy, as in the portal. In a terminal, datumctl shows the terms and asks you to agree. In scripts, or when you use `-o`, pass `--accept-terms` instead. AI agents must show the person the terms and ask before passing `--accept-terms`.
+Creating your first organization means agreeing to Datum's Terms of Service and Privacy Policy, as in the portal. The same terms apply when you [join](#join-an-organization) your first organization instead. In a terminal, datumctl shows the terms and asks you to agree. In scripts, or when you use `-o`, pass `--accept-terms` instead. AI agents must show the person the terms and ask before passing `--accept-terms`.
 
 New accounts get a quick security check before they can create an organization, as in the portal. `datumctl create organization` waits for the check to finish. It stops without creating anything if your account is under review or suspended.
 
@@ -130,6 +130,29 @@ datumctl terms accept --organization your-org-id --accept-terms
 ```
 
 `datumctl terms accept` records that you agree to the terms, and with `--organization`, that you agree on behalf of an organization you own. You can also use it to agree to a new version of the terms.
+
+## Join an organization
+
+If someone invited you to an organization, you can join it from the terminal instead of creating your own. `datumctl invitations` (aliases `invitation` and `invites`) lists the organizations you can join: pending invitations sent to your email address, and organizations that let anyone at your email domain join. It doesn't need an `--organization` or `--project` flag. Add `-o json` for structured output. `datumctl invitations list` does the same.
+
+To list what you can join, then accept or decline an invitation, run the following commands:
+
+```bash
+# List what you can join
+datumctl invitations
+
+# Join an organization
+datumctl invitations accept your-org-id
+
+# Decline an invitation
+datumctl invitations decline your-org-id
+```
+
+Pass the organization's ID from `datumctl invitations`, or the invitation's name.
+
+Before it joins, `datumctl invitations accept` waits for the same security check on new accounts as `datumctl create organization`, and stops if your account is under review or suspended. Joining your first organization means agreeing to Datum's Terms of Service and Privacy Policy. In a terminal, datumctl shows the terms and asks you to agree. Elsewhere, pass `--accept-terms`. AI agents must show the person the terms and ask before passing `--accept-terms`.
+
+An organization that's already set up is ready to use as soon as you join, with no billing setup. When your access is ready, datumctl tells you to switch to it with `datumctl ctx use your-org-id`. If your access is still being set up, check again in a minute with `datumctl get organizations your-org-id`.
 
 ## Edit a resource in place
 
