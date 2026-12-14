@@ -12,7 +12,7 @@ This page lists common Compute errors and states, what they mean, and how to fix
 
 ## IPv6 readiness
 
-Compute and gVPC are IPv6 only. Instances have no IPv4 address, and the internet reaches them only through the ALB. Check these before you deploy your own app:
+Compute and gVPC are IPv6 only. Instances have no IPv4 address, and the internet reaches them only through the ALB or a [Network Load Balancer](/nlb/overview). Check these before you deploy your own app:
 
 - **Listen on `::`.** An app bound to `0.0.0.0`, or to `listen 80;` in nginx, is unreachable. Bind the port that you pass to `--http-port` on `::`.
 - **Connect by hostname.** Use a name, not an IPv4 address, for every service the app calls, including database URLs and proxy targets in its config. See [Reach the internet](/galactic-vpc/networks/traffic).

@@ -7,6 +7,20 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 11, 2026" description="DNS and domains" tags={["Fix"]}>
+  ## Record sets follow a move to another zone
+
+  The dns [v0.21.0](https://github.com/datum-cloud/dns/releases/tag/v0.21.0) release fixes record sets that move to another zone in the same project, taking effect once the release is deployed. A moved record set is then served from the new zone and removed from the old one. Before, Datum kept serving it from the old zone and never from the new one.
+
+  This hit records a gateway writes for you. A record for `app.sub.example.com` that started in `example.com` and moved to `sub.example.com` once that zone's domain verified resolved nowhere.
+
+  Some gaps remain open. If the new zone doesn't serve yet, the name stops resolving until it does. Deleting the old zone right after a move can delete the record set. If Datum's DNS service restarts during a move, the old record can stay served next to the new one.
+
+  See [Authoritative DNS](/domain-dns/dns).
+
+  Details: [A record set moved to another zone is never served from it](https://github.com/datum-cloud/dns/issues/620) (#620), [Records follow a move to another zone](https://github.com/datum-cloud/dns/pull/621) (#621)
+</Update>
+
 <Update label="December 3, 2026" description="Networking" tags={["New", "Early access"]}>
   ## Public IPv4 for NLBs in the portal
 
@@ -182,7 +196,7 @@ Each entry links to the original announcement in our [changelog discussions](htt
 
   The NLB counts inbound traffic only. Replies go from your backend straight to the client. NLBs are early access.
 
-  See [Network services](/galactic-vpc/networks/network-services).
+  See [NLB observability](/nlb/observability).
 
   Details: [Show NLB traffic metrics](https://github.com/datum-cloud/network-services-operator/issues/805) (#805), [Show network load balancer traffic on the project home](https://github.com/datum-cloud/cloud-portal/issues/1832) (#1832)
 </Update>
@@ -437,7 +451,7 @@ Each entry links to the original announcement in our [changelog discussions](htt
 
   The Network Load Balancer (NLB) page in the [Cloud Portal](https://cloud.datum.net) now reads in the order traffic flows: public addresses, then listeners, then backends. Each backend shows its health and which listeners use it, with a per-location breakdown on hover. Deleting a listener now works on the first try, and the **Add listener** dialog no longer flashes a warning as it closes.
 
-  NLBs are early access. See [Network services](/galactic-vpc/networks/network-services).
+  NLBs are early access. See [NLB operations](/nlb/operations).
 
   Details: [Give the NLB page a traffic path layout](https://github.com/datum-cloud/network-services-operator/pull/890) (#890)
 </Update>
@@ -541,7 +555,7 @@ Each entry links to the original announcement in our [changelog discussions](htt
 
   NLBs are early access. TLS listeners are not supported yet, but a TCP listener forwards TLS traffic unchanged to your backend. Each route serves one backend. An ALB that points at a UDP port now reports a clear unsupported-protocol error.
 
-  See [Network services](/galactic-vpc/networks/network-services).
+  See [NLB](/nlb/overview).
 
   Details: [Add network load balancers to the portal](https://github.com/datum-cloud/network-services-operator/pull/812) (#812)
 </Update>
