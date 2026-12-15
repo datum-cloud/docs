@@ -1,13 +1,38 @@
 ---
 title: "Connectors limits and quotas"
 sidebarTitle: "Limits and quotas"
-description: "The limits and quotas that apply to Connectors and Tunnels. Documentation is coming soon."
+description: "How Connect is enabled for a project, the quotas for Connectors and gateways, and how to ask for more."
 ---
 
+This page lists how Connect is enabled and the quotas that apply to [Connectors](/connectors/overview) in each project.
+
 <Info>
-  **Coming soon.** Datum is still building [Connectors](/connectors/overview), and documentation for this topic is on the way.
+  Limits for Tunnels and the Desktop Apps are still being documented.
 </Info>
 
+## Enable Connect
+
+Connect is enabled for each project separately, and you don't need to request access. A project has no services enabled by default. The first time you run `datumctl connect up` or `datumctl connect join` in a project, the plugin enables the Connect service and the services it depends on, and then continues. Run one of these commands before you create a network that devices will join. Other `datumctl connect` commands, such as `status`, don't enable the service.
+
+## Quotas
+
+Each project has the following default quotas:
+
+| Resource | Quota |
+| --- | --- |
+| Connectors | 25 |
+| Gateways | 3 |
+
+A device that you enroll is a Connector, so each device counts toward the Connector quota. A gateway that `datumctl connect join` creates counts toward the gateway quota.
+
+When a project reaches the gateway quota, `join` can't create a gateway and says so. Delete a gateway you no longer use, or ask for a higher quota:
+
+```bash
+datumctl get connectgateways --project your-project-id
+datumctl delete connectgateway NAME --project your-project-id
+```
+
+To ask for a higher quota, contact [Datum support](mailto:support@datum.net).
 
 ## Follow the roadmap
 
