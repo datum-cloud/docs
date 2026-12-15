@@ -26,18 +26,10 @@ To install the plugin from the official **datum** catalog, run the following com
 datumctl plugin install connect
 ```
 
-The catalog installs only the plugin. The plugin offers to download the matching daemon on the first `datumctl connect up`, and the network helper on the first `join`, from the same [GitHub release](https://github.com/datum-cloud/connect/releases). It checks each download against that release's checksums. The catalog offers the plugin for macOS and Linux only. A catalog install doesn't need `datumctl plugin trust`.
-
-To install all three binaries at once instead, use the command on the release page, which has its version filled in. For `v0.1.0`, paste this into bash:
-
-```bash
-bash -c 'set -e; v=v0.1.0; os=$(uname -s); case "$os" in Darwin|Linux) ;; *) echo "unsupported OS: $os" >&2; exit 1;; esac; arch=$(uname -m); case "$arch" in x86_64|amd64) arch=x86_64;; arm64|aarch64) arch=arm64;; *) echo "unsupported architecture: $arch" >&2; exit 1;; esac; asset="datumctl-connect_${os}_${arch}.tar.gz"; mkdir -p "$HOME/.local/bin"; curl -fsSL "https://github.com/datum-cloud/connect/releases/download/$v/$asset" | tar -xz -C "$HOME/.local/bin" datumctl-connect datum-connectd datum-connect-network-helper; export PATH="$HOME/.local/bin:$PATH"; datumctl plugin trust connect; datumctl connect version'
-```
-
-This command installs the plugin, the daemon, and the network helper in `~/.local/bin` and trusts the plugin with `datumctl plugin trust connect`. Add `~/.local/bin` to your `PATH` in your shell startup file if it isn't there already. For manual installation with checksum verification, read `INSTALL.txt` in the release assets. If you also installed the plugin from the catalog, the catalog copy takes precedence over the one on your `PATH`.
+The catalog installs only the plugin. The plugin offers to download the matching daemon on the first `datumctl connect up`, and the network helper on the first `join`, from the same [GitHub release](https://github.com/datum-cloud/connect/releases). It checks each download against that release's checksums. The catalog offers the plugin for macOS and Linux only.
 
 <Note>
-  Checksums verify that the archive is intact, not who published it. The macOS binaries aren't notarized.
+  Checksums verify that a download is intact, not who published it. The macOS binaries aren't notarized.
 </Note>
 
 ## Connect the device
@@ -131,7 +123,7 @@ To disconnect the device from the project, run `datumctl connect down`.
 
 ## Upgrade from an earlier preview
 
-To upgrade a catalog install, run `datumctl plugin upgrade connect`. When the plugin and the installed daemon come from different releases, the plugin upgrades the daemon the next time you run `join`, `up`, or `install`. The service keeps its name and state, the device keeps its Connector key, and a credentials file stays in use. An upgrade briefly interrupts active connections, and restores the previous service if the new daemon doesn't start.
+To upgrade, run `datumctl plugin upgrade connect`. When the plugin and the installed daemon come from different releases, the plugin upgrades the daemon the next time you run `join`, `up`, or `install`. The service keeps its name and state, the device keeps its Connector key, and a credentials file stays in use. An upgrade briefly interrupts active connections, and restores the previous service if the new daemon doesn't start.
 
 The earlier daemon's shared services, dials, and peer networks aren't carried over. Its joined networks report that they need approval until you run `datumctl connect join NETWORK` for each. The first of these joins installs the new network helper.
 
