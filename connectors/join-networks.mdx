@@ -20,13 +20,21 @@ You need:
 
 ## Install the plugin
 
-Connect isn't in the plugin catalog. Each [GitHub release](https://github.com/datum-cloud/connect/releases) has an archive with the plugin, the daemon, and the network helper, plus an install command with its version filled in. For `v0.1.0`, paste this into bash:
+To install the plugin from the official **datum** catalog, run:
+
+```bash
+datumctl plugin install connect
+```
+
+The catalog installs only the plugin. The plugin offers to download the matching daemon on the first `datumctl connect up`, and the network helper on the first `join`, from the same [GitHub release](https://github.com/datum-cloud/connect/releases). It checks each download against that release's checksums. The catalog offers the plugin for macOS and Linux only.
+
+To install all three binaries at once instead, use the command on the release page, which has its version filled in. For `v0.1.0`, paste this into bash:
 
 ```bash
 bash -c 'set -e; v=v0.1.0; os=$(uname -s); case "$os" in Darwin|Linux) ;; *) echo "unsupported OS: $os" >&2; exit 1;; esac; arch=$(uname -m); case "$arch" in x86_64|amd64) arch=x86_64;; arm64|aarch64) arch=arm64;; *) echo "unsupported architecture: $arch" >&2; exit 1;; esac; asset="datumctl-connect_${os}_${arch}.tar.gz"; mkdir -p "$HOME/.local/bin"; curl -fsSL "https://github.com/datum-cloud/connect/releases/download/$v/$asset" | tar -xz -C "$HOME/.local/bin" datumctl-connect datum-connectd datum-connect-network-helper; export PATH="$HOME/.local/bin:$PATH"; datumctl plugin trust connect; datumctl connect version'
 ```
 
-The command installs the binaries in `~/.local/bin` and trusts the plugin with `datumctl plugin trust connect`. Add `~/.local/bin` to your `PATH` in your shell startup file if it isn't there already. For manual installation with checksum verification, read `INSTALL.txt` in the release assets.
+This command installs the plugin, the daemon, and the network helper in `~/.local/bin` and trusts the plugin with `datumctl plugin trust connect`. Add `~/.local/bin` to your `PATH` in your shell startup file if it isn't there already. For manual installation with checksum verification, read `INSTALL.txt` in the release assets.
 
 <Note>
   Checksums verify that the archive is intact, not who published it. The macOS binaries aren't notarized.
