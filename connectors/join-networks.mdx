@@ -66,6 +66,26 @@ curl -g -i 'http://[INSTANCE_IPV6_ADDRESS]:PORT/'
 
 The attachment uses IPv6 inside the network. The network's firewall rules still decide which workloads accept the traffic, and the workload must listen on the port. This is private network access, not public ingress.
 
+### Reach workloads by name
+
+A joined device can use the network's [private DNS](/domain-dns/private-dns). Names in the network's private zones go to the network's resolver through the tunnel, and every other name keeps using the device's own DNS. The first join's approval lists the domains, and `datumctl connect status` shows the resolver and domain for each network.
+
+On Linux with systemd-resolved, the network helper sets this up on the tunnel interface when you join, and removes it when you leave. It doesn't edit `/etc/resolv.conf`. Reach a workload by its private name:
+
+```bash
+curl -i 'http://HOSTNAME.ZONE:PORT/'
+```
+
+On macOS, and on Linux without systemd-resolved, the helper doesn't change the device's DNS settings. The resolver is still reachable through the network, and `datumctl connect status` says that private DNS isn't set up on this device. Query the resolver directly, or configure the device to send the network's domains to it:
+
+```bash
+dig AAAA HOSTNAME.ZONE @RESOLVER_ADDRESS
+```
+
+<Note>
+  Private DNS reaches a joined device only when the network has a workload attached. A network with no workload doesn't serve private DNS to joined devices yet.
+</Note>
+
 The daemon attaches its joined networks again after it restarts or the project resumes.
 
 ### Choose or create a gateway
@@ -139,3 +159,4 @@ datumctl connect up
 - macOS and Linux only. On Windows, the plugin prints its help and version, and every other command exits with "Connect does not support Windows yet".
 - No sharing or dialing of services, and no peer networks.
 - The daemon runs as your user, not as a system service.
+- The network helper sets up private DNS only on Linux with systemd-resolved. On macOS, configure the device's resolver yourself.
