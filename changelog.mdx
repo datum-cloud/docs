@@ -7,6 +7,38 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 14, 2026" description="Account and billing" tags={["Fix"]}>
+  ## Revoked sessions sign the browser out
+
+  The Cloud Portal [v0.28.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.28.0) release fixes session revocation on **Account Settings** > **Active Sessions**, taking effect once the release is deployed. A browser whose session you revoke is then signed out at its next token refresh. Before, it restored itself on the next visit and kept using the account.
+
+  - **Recent sessions only:** the page lists sign-ins that haven't expired, plus the device you're using, instead of every session you ever had.
+  - **No empty list:** the page no longer goes empty once you've been signed in for more than a day.
+  - **Invitation errors say why:** inviting an address that already has a pending invitation says "This email already has a pending invitation. Resend or cancel it from the team page." Before, the message showed only the organization name.
+
+  Revoking a session doesn't yet end `datumctl` sign-ins or a refresh token used outside the portal. Those stay valid until Datum can revoke by session.
+
+  See [Sign in](/account/sign-in).
+
+  Details: [Sign out a browser whose session was revoked](https://github.com/datum-cloud/cloud-portal/issues/1916) (#1916), [Show recent sign-ins plus the current device](https://github.com/datum-cloud/cloud-portal/pull/1884) (#1884), [Blocked invitations are unreadable and the blocking invite is hidden](https://github.com/datum-cloud/cloud-portal/issues/1578) (#1578)
+</Update>
+
+<Update label="December 14, 2026" description="Cloud Portal" tags={["Improved"]}>
+  ## Activity explorer across the portal
+
+  The Cloud Portal [v0.28.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.28.0) release rebuilds activity across the portal, taking effect once the release is deployed. Every activity view then shows who made a change, which interface they used (console, CLI, MCP or API), and a before and after table for updates.
+
+  - **Project activity:** search, filters, a time range and live updates, with filters kept in the URL.
+  - **Organization and account activity:** the same explorer without live updates.
+  - **Scoped views:** load balancers, metrics, secrets, service accounts and DNS zones get their own activity, the project home shows changes people made in the last week, and a domain's overview shows its last 30 days.
+
+  Activity links open the load balancer, or the DNS zones or service accounts list, instead of a missing page. Workloads link to their page when the compute plugin is installed. Until the Activity service v0.12.0 is also deployed, changes you make in the portal show as made through the API, not the console.
+
+  The portal also retries a read that the API refuses with a short 429, up to 3 times within the request's 60-second timeout, instead of showing an error.
+
+  Details: [Move portal activity to datum-ui's Activity components](https://github.com/datum-cloud/cloud-portal/pull/1920) (#1920), [Fix record set and key links, link workloads](https://github.com/datum-cloud/cloud-portal/pull/1912) (#1912), [Retry a list or a get that the API refuses with a short 429](https://github.com/datum-cloud/cloud-portal/pull/1882) (#1882)
+</Update>
+
 <Update label="December 11, 2026" description="DNS and domains" tags={["Fix"]}>
   ## Record sets follow a move to another zone
 
@@ -19,6 +51,18 @@ Each entry links to the original announcement in our [changelog discussions](htt
   See [Authoritative DNS](/domain-dns/dns).
 
   Details: [A record set moved to another zone is never served from it](https://github.com/datum-cloud/dns/issues/620) (#620), [Records follow a move to another zone](https://github.com/datum-cloud/dns/pull/621) (#621)
+</Update>
+
+<Update label="December 11, 2026" description="datumctl" tags={["Improved"]}>
+  ## Advice for a zone refused as in use
+
+  The `datumctl dns` plugin v0.21.0, now in the plugin catalog, explains a zone refused because another zone holds its name. `datumctl dns zone create` and `zone describe` say when the zone retries on its own and when to delete and recreate it, and warn before you delete a zone that serves. A name clash on `zone create` no longer reads as a domain claim, and a zone waiting on verification is no longer called permanent.
+
+  The dns [v0.21.0](https://github.com/datum-cloud/dns/releases/tag/v0.21.0) release also adds a `zone-in-use` assistant skill for the same cases, taking effect once the release is deployed.
+
+  See [DNS troubleshooting](/domain-dns/troubleshooting).
+
+  Details: [DNS guidance puts verification first and misreads refused zones](https://github.com/datum-cloud/dns/issues/624) (#624), [Guide customers whose zone is refused as in use](https://github.com/datum-cloud/dns/pull/625) (#625)
 </Update>
 
 <Update label="December 3, 2026" description="Networking" tags={["New", "Early access"]}>
