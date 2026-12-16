@@ -94,13 +94,15 @@ The **Invoices** tab lists the account's past invoices with their date, amount, 
 
 If your account is billed under a contract set up with Datum, the **Contract** card on the **Subscriptions & Pricing** tab shows it. The card is read-only and includes:
 
-- The contract's start date, in UTC, with an **Active** or **Upcoming** badge.
+- The contract's start date, in UTC, with an **Active** or **Upcoming** badge. A contract that has ended shows its start and end dates with an **Ended** badge instead.
 - **Billing cycle**: the day of the month the contract bills on.
 - **Fees**: how many fees the contract has. The fees themselves, with their amounts, quantities, and terms, are listed under [Pricing](#pricing).
 - **Usage**: whether usage is billed on top of your fees.
 - **Upcoming invoices**: the next invoice, plus any invoice in the coming year that charges a one-time, quarterly, or annual fee. Each one lists its fees, their total (with "plus usage" when usage is billed on it), and its due date when your account has payment terms. Upcoming invoices are estimates, before discounts and tax.
 
 One-time fees are charged when the contract starts. Fees billed in advance are charged at the start of each period, beginning on the start date. Fees billed in arrears are invoiced at the end of each period, with that period's usage. Once the contract starts, your billing cycles follow its billing day, both in payment terms and on the [Usage](/organizations/usage) page.
+
+When a contract has an end date, its upcoming invoices stop there. The invoice on the end date only includes fees billed in arrears and usage, since no new period starts. Once the contract ends, the **Contract** card no longer shows its billing cycle, fees, or usage, and your account is billed at the prices under [Pricing](#pricing). Your billing period, next invoice, and billing cycles go back to your account's own billing day.
 
 A contract can also bill on the same day as the rest of your account. Its first period then runs from the start date to the next billing day and is charged in part, and the **Contract** card says until when. After that, invoices fall on your account's billing day, with quarterly fees charged in January, April, July, and October and annual fees in January.
 
