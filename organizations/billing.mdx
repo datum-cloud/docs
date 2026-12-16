@@ -1,6 +1,6 @@
 ---
 title: "Billing"
-description: "Manage your Datum organization's billing account in the Cloud Portal: billing details, pricing, payment methods, payment terms, invoices, and contracts."
+description: "Manage your organization's billing account in the Cloud Portal: billing details, credits, pricing, payment methods, payment terms, invoices, and contracts."
 ---
 
 Billing in the [Cloud Portal](https://cloud.datum.net) is managed from your organization. Each organization has one billing account, which holds the billing details, pricing, payment methods, and invoices for the usage of every project in the organization.
@@ -18,7 +18,7 @@ Editors and Viewers don't see these items. If they open the billing page directl
 
 To open your organization's billing account, select your organization, then select **Billing**. If the organization doesn't have a billing account yet, the Cloud Portal opens the billing step of setup instead. The page has four tabs:
 
-- **Overview**: what you've spent this period and your [Billing details](#billing-details).
+- **Overview**: what you've spent this period, your [credits](#credits) when you have any, and your [Billing details](#billing-details).
 - **Subscriptions & Pricing**: your [contract](#contracts), when you have one, then [Pricing](#pricing), then **Discounts** when one applies. If none of these exist yet, the tab shows that pricing isn't published yet and that the account's prices will appear there once they're published.
 - **Invoices**: past [invoices](#invoices).
 - **Payment Methods**: cards and [payment terms](#payment-methods-and-payment-terms).
@@ -31,6 +31,18 @@ On the **Overview** tab, **This period** shows two figures:
 - **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. Without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
 
 The next invoice is an estimate.
+
+## Credits
+
+When Datum has given your account credit, the **Overview** tab shows a **Credits** section. Accounts without credit don't see it. Credit comes off your invoices automatically, after tax, until it's used up.
+
+**Credit left** shows the total left across all your credits. Below it, a table lists each credit:
+
+- **Credit**: what the credit is for. A credit that only comes off some services says so.
+- **Expires**: the date the credit expires, in UTC, or **Never**.
+- **Left**: how much of the credit is left, such as "$60.00 of $100.00". A credit with nothing left shows **Used up**, **Expired**, or **Cancelled** instead.
+
+An expired credit with an amount left still comes off the invoice for the month it expired in, and the table notes this. Credits with an amount left are listed first, in the order they're used, followed by the rest, newest first.
 
 ## Billing details
 
@@ -76,7 +88,7 @@ Cards on file aren't charged while payment terms are active. If your terms have 
 
 ## Invoices
 
-The **Invoices** tab lists the account's past invoices with their date, amount, invoice number, and status: **Paid**, **Open**, **Past due**, or **Void**. The invoice number is the one printed on the invoice, such as `DATUM-0042`. You can search the list by invoice number and sort it by any column. To open an invoice, select its row or **View**. The invoice opens in a new tab, where you can read it, download a PDF, or pay it.
+The **Invoices** tab lists the account's past invoices with their date, amount, invoice number, and status: **Paid**, **Open**, **Past due**, or **Void**. The date is the day the invoice was issued, in UTC. When credit paid for part of an invoice, the amount says how much, such as "$100.00 $40.00 paid by credit". The invoice number is the one printed on the invoice, such as `DATUM-0042`. You can search the list by invoice number and sort it by any column. To open an invoice, select its row or **View**. The invoice opens in a new tab, where you can read it, download a PDF, or pay it.
 
 ## Contracts
 
