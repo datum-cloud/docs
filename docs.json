@@ -340,6 +340,12 @@
             ]
           },
           {
+            "group": "Config & secrets",
+            "pages": [
+              "datumctl/env"
+            ]
+          },
+          {
             "group": "Plugins",
             "pages": [
               "datumctl/plugins/using-plugins",
