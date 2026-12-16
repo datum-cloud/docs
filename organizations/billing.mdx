@@ -28,9 +28,11 @@ To open your organization's billing account, select your organization, then sele
 On the **Overview** tab, **This period** shows two figures:
 
 - **Spend this period**: your usage so far in the current billing period, after discounts and before tax, with the period's dates. It's the same figure as on the [Usage](/organizations/usage) page. To open that page, select **See this period's usage**.
-- **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. Without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
+- **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. When the contract renews on a different day from the day Datum invoices your account, it shows **Contract fees** instead of a total, or **Contract fees plus usage** when usage is billed on it. Without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
 
 The next invoice is an estimate.
+
+Once Datum builds your account's invoices, your account has its own day of the month that Datum invoices it on. Datum sets this day and can move it. From then on, the current period, **Next invoice**, the billing cycles on the [Usage](/organizations/usage) page, and the billing cycle in payment terms follow the day Datum invoices your account, and a contract starting doesn't change it. Until then, they follow your payment terms, or your contract once it starts.
 
 ## Credits
 
@@ -95,12 +97,12 @@ The **Invoices** tab lists the account's past invoices with their date, amount, 
 If your account is billed under a contract set up with Datum, the **Contract** card on the **Subscriptions & Pricing** tab shows it. The card is read-only and includes:
 
 - The contract's start date, in UTC, with an **Active** or **Upcoming** badge. A contract that has ended shows its start and end dates with an **Ended** badge instead.
-- **Billing cycle**: the day of the month the contract bills on.
+- **Billing cycle**: the day of the month the contract bills on, or the day Datum invoices your account once your account has one.
 - **Fees**: how many fees the contract has. The fees themselves, with their amounts, quantities, and terms, are listed under [Pricing](#pricing).
 - **Usage**: whether usage is billed on top of your fees.
-- **Upcoming invoices**: the next invoice, plus any invoice in the coming year that charges a one-time, quarterly, or annual fee. Each one lists its fees, their total (with "plus usage" when usage is billed on it), and its due date when your account has payment terms. Upcoming invoices are estimates, before discounts and tax.
+- **Upcoming invoices**: the next invoice, plus any invoice in the coming year that charges a one-time, quarterly, or annual fee. Each one lists its fees, their total (with "plus usage" when usage is billed on it), and its due date when your account has payment terms. Upcoming invoices are estimates, before discounts and tax. When the contract renews on a different day from the day Datum invoices your account, the card leaves out upcoming invoices and the note on a partly charged first period.
 
-One-time fees are charged when the contract starts. Fees billed in advance are charged at the start of each period, beginning on the start date. Fees billed in arrears are invoiced at the end of each period, with that period's usage. Once the contract starts, your billing cycles follow its billing day, both in payment terms and on the [Usage](/organizations/usage) page.
+One-time fees are charged when the contract starts. Fees billed in advance are charged at the start of each period, beginning on the start date. Fees billed in arrears are invoiced at the end of each period, with that period's usage. Once the contract starts, your billing cycles follow its billing day, both in payment terms and on the [Usage](/organizations/usage) page, unless your account already has its own day that Datum invoices it on. See [This period](#this-period).
 
 When a contract has an end date, its upcoming invoices stop there. The invoice on the end date only includes fees billed in arrears and usage, since no new period starts. Once the contract ends, the **Contract** card no longer shows its billing cycle, fees, or usage, and your account is billed at the prices under [Pricing](#pricing). Your billing period, next invoice, and billing cycles go back to your account's own billing day.
 
