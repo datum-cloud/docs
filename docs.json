@@ -221,6 +221,7 @@
                 "pages": [
                   "connectors/overview",
                   "connectors/tunnels",
+                  "connectors/join-networks",
                   "connectors/desktop-apps",
                   "connectors/operations",
                   "connectors/observability",
