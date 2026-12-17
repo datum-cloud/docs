@@ -1,0 +1,40 @@
+---
+title: "Why every pull request needs an issue"
+description: "Every pull request at Datum must link a GitHub issue that already exists from planning. This page states the rule and the reasoning behind it."
+sidebarTitle: "Pull requests need issues"
+---
+
+<Note>
+This policy is binding. A pull request opens with a linked issue, or it does not open.
+</Note>
+
+## The rule
+
+- Every pull request **must** link the GitHub issue it implements.
+- That issue **must** already exist from planning. File the issue before you open the branch, not after the code is written.
+- One pull request implements one issue. If a change needs several issues, split the change.
+
+Repositories enforce this as a required pull request check. Automated dependency updates are the only exemption.
+
+## Why
+
+A pull request says what changed. It cannot say what was wrong. Six months on, the diff is still there and the reason is gone. The reader sees a fix and has to guess the fault. The issue is where the fault lives, and it outlives the branch.
+
+An issue also puts the problem up for argument before anyone spends a day on the answer. When you review a pull request, you review a solution someone has already built. By then, saying "wrong approach" costs a rewrite, so it mostly goes unsaid. The issue is cheap to disagree with. That is the point of it.
+
+Work with no issue is invisible work. It is not on the board, not in planning, and nobody knows it is in flight. Two people fix the same thing, or two branches touch the same file and collide at merge. Ten minutes of filing beats a day of untangling.
+
+A fix is not done when the symptom clears. It is done when whatever let it happen is closed off. The pull request merges and takes its context with it. The issue holds the follow-up, the coverage gap, and the thing we chose not to do yet.
+
+The rule is not paperwork. It is the difference between a repository that records decisions and one that records keystrokes.
+
+## What a good issue contains
+
+- The problem, stated as what is wrong or missing, not as the solution you already have in mind.
+- Who is affected and how.
+- Anything you chose not to do yet, so a follow-up has somewhere to live.
+
+## Related
+
+- [Software development lifecycle](/engineering/sdlc) shows where the issue fits between planning, design, and implementation.
+- [Change management](https://www.datum.net/handbook/build/change) requires that production changes start from an issue as well.
