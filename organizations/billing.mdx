@@ -1,6 +1,6 @@
 ---
 title: "Billing"
-description: "Manage your organization's billing account in the Cloud Portal: billing details, credits, pricing, payment methods, payment terms, invoices, and contracts."
+description: "Manage your organization's billing account in the Cloud Portal: billing details, credits, pricing, payment methods, payment terms, invoices, services, and contracts."
 ---
 
 Billing in the [Cloud Portal](https://cloud.datum.net) is managed from your organization. Each organization has one billing account, which holds the billing details, pricing, payment methods, and invoices for the usage of every project in the organization.
@@ -28,7 +28,7 @@ To open your organization's billing account, select your organization, then sele
 On the **Overview** tab, **This period** shows two figures:
 
 - **Spend this period**: your usage so far in the current billing period, after discounts and before tax, with the period's dates. It's the same figure as on the [Usage](/organizations/usage) page. To open that page, select **See this period's usage**.
-- **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. Without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
+- **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. When your account has [services](#services) and any of them still renews, it shows **Your services**, or **Your services plus usage** when usage is billed on it, instead of a total. Otherwise, without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
 
 The next invoice is an estimate.
 
@@ -72,9 +72,9 @@ Services take the place of the [Contract](#contracts) card. When your account ha
 
 ## Pricing
 
-On the **Subscriptions & Pricing** tab, **Pricing** lists everything the account is charged for in one table, with an **Item** and a **Price** for each row:
+On the **Subscriptions & Pricing** tab, **Pricing** lists everything the account is charged for in one table, with an **Item** and a **Price** for each row. When your account has [services](#services), it lists only the usage rates, since each service shows its own price:
 
-- Fees from your contract or plan. A fee shows its quantity, how long it runs, and whether it's billed in advance or in arrears.
+- Fees from your contract or plan, on accounts without services. A fee shows its quantity, how long it runs, and whether it's billed in advance or in arrears.
 - The rate for each kind of usage, written the way [datum.net/pricing](https://www.datum.net/pricing) writes it, such as "$1.00 per million requests". A rate priced per second also shows its hourly rate.
 
 Prices are before discounts and taxes. When one discount applies to everything, the section notes it once, such as "20% discount on everything". When discounts differ, a **Discount** column shows each row's discount. Datum applies discounts to your invoices automatically. To search a long list, use **Search prices**. To see what you've used this billing cycle, select **See this period's usage**.
