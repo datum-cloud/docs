@@ -1,6 +1,6 @@
 ---
 title: "Billing"
-description: "Manage your organization's billing account in the Cloud Portal: billing details, credits, pricing, payment methods, payment terms, invoices, services, and contracts."
+description: "Manage your organization's billing account in the Cloud Portal: billing details, credits, pricing, payment methods, payment terms, invoices, and services."
 ---
 
 Billing in the [Cloud Portal](https://cloud.datum.net) is managed from your organization. Each organization has one billing account, which holds the billing details, pricing, payment methods, and invoices for the usage of every project in the organization.
@@ -19,7 +19,7 @@ Editors and Viewers don't see these items. If they open the billing page directl
 To open your organization's billing account, select your organization, then select **Billing**. If the organization doesn't have a billing account yet, the Cloud Portal opens the billing step of setup instead. The page has four tabs:
 
 - **Overview**: what you've spent this period, your [credits](#credits) when you have any, and your [Billing details](#billing-details).
-- **Subscriptions & Pricing**: your [services](#services) or, on accounts without them, your [contract](#contracts) when you have one, then [Pricing](#pricing), then **Discounts** when one applies. If none of these exist yet, the tab shows that pricing isn't published yet and that the account's prices will appear there once they're published.
+- **Subscriptions & Pricing**: your [services](#services) when you have any, then [Pricing](#pricing), then **Discounts** when one applies. If none of these exist yet, the tab shows that pricing isn't published yet and that the account's prices will appear there once they're published.
 - **Invoices**: past [invoices](#invoices).
 - **Payment Methods**: cards and [payment terms](#payment-methods-and-payment-terms).
 
@@ -28,9 +28,11 @@ To open your organization's billing account, select your organization, then sele
 On the **Overview** tab, **This period** shows two figures:
 
 - **Spend this period**: your usage so far in the current billing period, after discounts and before tax, with the period's dates. It's the same figure as on the [Usage](/organizations/usage) page. To open that page, select **See this period's usage**.
-- **Next invoice**: the date of your next invoice. On a contract, it also shows the invoice's total (with "plus usage" when usage is billed on it), its fees, and its due date when your account has payment terms. When your account has [services](#services) and any of them still renews, it shows **Your services**, or **Your services plus usage** when usage is billed on it, instead of a total. Otherwise, without a contract, it shows **This period's usage**, invoiced at the end of the current billing period.
+- **Next invoice**: the date of your next invoice, at the end of the current billing period. When your account has [services](#services) and any of them still renews, it shows **Your services**, or **Your services plus usage** when usage is billed on it. Otherwise, it shows **This period's usage**.
 
 The next invoice is an estimate.
+
+Once Datum builds your account's invoices, the current period, **Next invoice**, the billing cycles on the [Usage](/organizations/usage) page, and the billing cycle in payment terms follow the day Datum invoices your account. Until then, they follow your payment terms.
 
 ## Credits
 
@@ -68,13 +70,13 @@ Services are grouped by the city they're in, with services that aren't in a city
 - **Price**: what the service costs before discounts and taxes, its discount when one applies, and whether it's one-time, billed in advance, or billed in arrears.
 - **Renewal**: what happens next, with dates in UTC. **Renews** gives the date its next period starts, plus its **Last day** when it has an end date. **Starts** gives the date you get it. **Ends** gives its last day, marked **Won't renew**. **Charged once** marks a one-time charge.
 
-Services take the place of the [Contract](#contracts) card. When your account has services, the **Pricing** section lists only usage rates, since each service shows its own price. On the **Overview** tab, while any of your services still renews, **Next invoice** shows **Your services**, or **Your services plus usage** when usage is billed on it, instead of a total and its fees. Each service renews on its own date, so the Cloud Portal doesn't estimate the invoice's total.
+When your account has services, the **Pricing** section lists only usage rates, since each service shows its own price. On the **Overview** tab, while any of your services still renews, **Next invoice** shows **Your services**, or **Your services plus usage** when usage is billed on it. Each service renews on its own date, so the Cloud Portal doesn't estimate the invoice's total.
 
 ## Pricing
 
 On the **Subscriptions & Pricing** tab, **Pricing** lists everything the account is charged for in one table, with an **Item** and a **Price** for each row. When your account has [services](#services), it lists only the usage rates, since each service shows its own price:
 
-- Fees from your contract or plan, on accounts without services. A fee shows its quantity, how long it runs, and whether it's billed in advance or in arrears.
+- Fees from your plan, on accounts without services. When a fee is priced per unit or you have more than one, it shows how many and at what unit price, and a one-time fee says so.
 - The rate for each kind of usage, written the way [datum.net/pricing](https://www.datum.net/pricing) writes it, such as "$1.00 per million requests". A rate priced per second also shows its hourly rate.
 
 Prices are before discounts and taxes. When one discount applies to everything, the section notes it once, such as "20% discount on everything". When discounts differ, a **Discount** column shows each row's discount. Datum applies discounts to your invoices automatically. To search a long list, use **Search prices**. To see what you've used this billing cycle, select **See this period's usage**.
@@ -101,20 +103,6 @@ Cards on file aren't charged while payment terms are active. If your terms have 
 ## Invoices
 
 The **Invoices** tab lists the account's past invoices with their date, amount, invoice number, and status: **Paid**, **Open**, **Past due**, or **Void**. The date is the day the invoice was issued, in UTC. When credit paid for part of an invoice, the amount says how much, such as "$100.00 $40.00 paid by credit". The invoice number is the one printed on the invoice, such as `DATUM-0042`. You can search the list by invoice number and sort it by any column. To open an invoice, select its row or **View**. The invoice opens in a new tab, where you can read it, download a PDF, or pay it.
-
-## Contracts
-
-If your account is billed under a contract set up with Datum, the **Contract** card on the **Subscriptions & Pricing** tab shows it. The card is read-only and includes:
-
-- The contract's start date, in UTC, with an **Active** or **Upcoming** badge.
-- **Billing cycle**: the day of the month the contract bills on.
-- **Fees**: how many fees the contract has. The fees themselves, with their amounts, quantities, and terms, are listed under [Pricing](#pricing).
-- **Usage**: whether usage is billed on top of your fees.
-- **Upcoming invoices**: the next invoice, plus any invoice in the coming year that charges a one-time, quarterly, or annual fee. Each one lists its fees, their total (with "plus usage" when usage is billed on it), and its due date when your account has payment terms. Upcoming invoices are estimates, before discounts and tax.
-
-One-time fees are charged when the contract starts. Fees billed in advance are charged at the start of each period, beginning on the start date. Fees billed in arrears are invoiced at the end of each period, with that period's usage. Once the contract starts, your billing cycles follow its billing day, both in payment terms and on the [Usage](/organizations/usage) page.
-
-A contract can also bill on the same day as the rest of your account. Its first period then runs from the start date to the next billing day and is charged in part, and the **Contract** card says until when. After that, invoices fall on your account's billing day, with quarterly fees charged in January, April, July, and October and annual fees in January.
 
 ## Related
 
