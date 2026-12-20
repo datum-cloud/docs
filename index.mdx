@@ -1,27 +1,52 @@
 ---
 title: "Introduction"
 sidebarTitle: "Overview"
-description: "Datum is a modern edge cloud, backed by open source, focused on the builders and service providers of the AI era."
+description: "Learn about Datum's edge cloud and \"private by default\" approach."
 ---
 
-Datum is an edge cloud where you can run containers close to your users, publish them behind a load balancer with HTTPS or on raw TCP and UDP ports, connect your existing services through secure tunnels, and host DNS for your domains.
+<CardGroup cols={3}>
+  <Card title="Overview" icon="circle-info" href="/overview">
+    About Datum, its mission and its focus on Alt Cloud providers. 
+  </Card>
 
-- We are 100% focused on builders and modern, "alt cloud" service providers.
-- Our code is open source (AGPLv3), so you can run it anywhere if needed.
-- We prioritize agent-first and developer experiences.
+  <Card title="Features" icon="list-check" href="/features">
+    An overview of our key features, roadmap, and how to get involved.
+  </Card>
 
-Datum is still being built. The product is evolving quickly, documentation is growing with it, and Datum is free during public beta (see [pricing](https://www.datum.net/pricing)). To see where each product stands, check the [Roadmap](/platform/roadmap).
+  <Card title="Kubernetes" icon="dharmachakra" href="/kubernetes">
+    Why our control plane is built on k8s Custom Resource Definitions.
+  </Card>
+</CardGroup>
+
+Datum is an edge cloud built for the AI era. <br /><br />We help alt clouds and tech-forward enterprises move intelligence to the edge with CPU/GPU infrastructure, private connectivity, and an integrated suite of cloud primitives. 
+
+- We are 100% focused on modern, "[alt cloud](https://www.alt-cloud.org)" service providers.
+- Our platform is backed by open source (AGPLv3).
+- We prioritize agent-first experiences.
+
+Datum is evolving quickly, documentation is growing with it, and the platform is free during public beta (see [pricing](https://www.datum.net/pricing)). To see where each product stands, check the [Roadmap](/platform/roadmap).
 
 ## Get started
 
 <CardGroup cols={3}>
-  <Card className="dc-rose" title="Getting Started" icon="rocket" href="/getting-started/account-setup">
+  <Card title="Set Up Your Account" icon="user-plus" href="/platform/setup">
+    Understand our data model and account setup requirements.
+  </Card>
+  <Card title="Install datumctl" icon="terminal" href="/datumctl/overview">
+    This is the best way to experience Datum Cloud, especially for agents.
+  </Card>
+</CardGroup>
+
+<CardGroup cols={3}>
+  <Card title="Getting Started" icon="rocket" href="/getting-started/account-setup" className="dc-rose">
     Set up your account and Project, and run your own app.
   </Card>
-  <Card className="dc-green" title="Platform" icon="layer-group" href="/platform/kubernetes">
+
+  <Card title="Platform" icon="layer-group" href="/platform/kubernetes" className="dc-green">
     How Datum's edge cloud is built, from the control plane to the backbone.
   </Card>
-  <Card className="dc-lime" title="datumctl" icon="terminal" href="/datumctl/overview">
+
+  <Card title="datumctl" icon="terminal" href="/datumctl/overview" className="dc-lime">
     The CLI for people, scripts, and agents.
   </Card>
 </CardGroup>
@@ -29,33 +54,54 @@ Datum is still being built. The product is evolving quickly, documentation is gr
 ## Products
 
 <CardGroup cols={3}>
-  <Card className="dc-slate" title="gVPC" icon="network-wired" href="/galactic-vpc/overview">
+  <Card title="gVPC" icon="network-wired" href="/galactic-vpc/overview" className="dc-slate">
     Private IPv6 networks for your Compute Instances, spanning every location they run in.
+  </Card>
+  <Card title="Compute" icon="microchip" href="/compute/overview" className="dc-rose">
+    Run container images and unikernels as isolated Instances close to your users.
   </Card>
   <Card className="dc-rose" title="Compute" icon="microchip" href="/compute/overview">
     Run container images and MicroVMs as isolated Instances close to your users.
   </Card>
-  <Card className="dc-green" title="Application Load Balancer" icon="brain" href="/alb/overview">
+  <Card title="ALB" icon="brain" href="/alb/overview">
+    Envoy-powered edge proxies with routing and built-in protection.
+  </Card>
+  <Card title="Application Load Balancer" icon="brain" href="/alb/overview" className="dc-green">
     Intelligent edge proxies and routing purpose-built for AI workloads and agent traffic.
+  </Card>
+  <Card title="Connectors" icon="arrows-left-right" href="/connectors/tunnels">
+    Bridge your existing infrastructure into the Datum network.
   </Card>
   <Card className="dc-slate" title="Network Load Balancer" icon="diagram-project" href="/nlb/overview">
     Publish TCP and UDP services, such as databases and game servers, on public ports.
   </Card>
-  <Card className="dc-lime" title="Connectors" icon="arrows-left-right" href="/connectors/overview">
+  <Card title="Connectors" icon="arrows-left-right" href="/connectors/overview" className="dc-lime">
     Secure tunnels to bridge your existing infrastructure into Datum's edge cloud.
   </Card>
-  <Card className="dc-slate" title="Domains and DNS" icon="globe" href="/domain-dns/overview">
+  <Card title="Galactic VPC" icon="network-wired" href="/galactic-vpc/overview">
+    Private backbone networking across regions and providers.
+  </Card>
+  <Card title="Domains and DNS" icon="globe" href="/domain-dns/overview" className="dc-slate">
     Track domains, host authoritative DNS, and resolve private names inside your gVPC networks.
   </Card>
-  <Card className="dc-rose" title="Locations" icon="location-dot" href="/locations">
+  <Card title="Agents" icon="robot" href="/agents/overview">
+    Skills, llms.txt, and datumctl to help AI agents   work with Datum.
+  </Card>
+  <Card title="Locations" icon="location-dot" href="/locations" className="dc-rose">
     Datum's global footprint of Regions and Availability Zones.
+  </Card>
+</CardGroup>
+
+<CardGroup cols={3}>
+  <Card title="Desktop Apps" icon="display" href="/desktop-apps">
+    MacOS, Linux, & Windows apps to safely expose local  environments to the internet 
   </Card>
 </CardGroup>
 
 ## Agents
 
 <CardGroup cols={1}>
-  <Card className="dc-red" title="Agents" icon="robot" href="/agents/overview">
+  <Card title="Agents" icon="robot" href="/agents/overview" className="dc-red">
     Skills, MCP, llms.txt, and datumctl — everything AI agents need to work with Datum.
   </Card>
 </CardGroup>
