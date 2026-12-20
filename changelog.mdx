@@ -7,6 +7,56 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 18, 2026" description="Cloud Portal" tags={["Improved"]}>
+  ## Faster page loads in the portal
+
+  The Cloud Portal [v0.29.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.29.0) and [v0.29.1](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.29.1) releases cut waiting from common page loads, taking effect once they are deployed. List and detail pages read their data alongside the permission check instead of after it, and project pages stop repeating requests for data the portal already has.
+
+  On a full load, the project home reads its lists on the server, so its cards show data sooner. In testing against staging, the DNS zones list loaded in 318 ms instead of 638 ms, and project home cards showed data at 1,010 ms instead of 1,881 ms. The first byte of project home arrives about 120 ms later, because the server waits for those reads.
+
+  Details: [Read resource data alongside the permission check](https://github.com/datum-cloud/cloud-portal/pull/1937) (#1937), [Load project home lists on the server](https://github.com/datum-cloud/cloud-portal/pull/1946) (#1946), [Remove duplicate requests from project pages](https://github.com/datum-cloud/cloud-portal/pull/1935) (#1935)
+</Update>
+
+<Update label="December 16, 2026" description="Account and billing" tags={["Improved"]}>
+  ## Credits and invoice dates on the billing page
+
+  The Cloud Portal [v0.29.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.29.0) release adds credits to an organization's billing page and corrects its dates, taking effect once the release is deployed.
+
+  - **Credits:** the **Overview** tab shows the credit left and, for each credit, what it's for, when it expires and what's left. It appears only when the account has credit. An invoice that used credit says how much, such as "$100.00 $40.00 paid by credit".
+  - **Invoice dates:** invoices are dated by when they were issued, not by the end of the period they cover. The current period and next invoice come from the invoice day billing holds for the account. An account without that schedule shows as before.
+  - **Ended contracts:** once a contract ends, its card says **Ended** with its start and end dates, and the billing period goes back to the account's payment terms.
+
+  See [Billing](/organizations/billing).
+
+  Details: [Show customers their credit and what invoices used of it](https://github.com/datum-cloud/cloud-portal/pull/1941) (#1941), [Show the invoice dates billing has for the account](https://github.com/datum-cloud/cloud-portal/pull/1947) (#1947), [Stop using a contract's billing day once it ends](https://github.com/datum-cloud/cloud-portal/pull/1942) (#1942)
+</Update>
+
+<Update label="December 16, 2026" description="datumctl" tags={["New"]}>
+  ## Config and secrets with `datumctl env`
+
+  The `datumctl env` plugin lets you run a program with an app's config and secrets from your Datum Cloud project. `datumctl env NAME -- CMD` runs `CMD` with every key stored for app `NAME`. A key set twice for the same app stops the run.
+
+  `set`, `unset`, `list`, `import` and `convert-to-secret` manage an app's keys, and `import` reads a `.env` file, an `envdir` directory or a shell script. Secret values never come from the command line or appear in output. In v1.0.0, the secret prompt ends with Ctrl-D instead of Enter, so a pasted private key or certificate keeps all its lines.
+
+  Install it with `datumctl plugin install env`.
+
+  Details: [Add a command that runs programs with cloud config and secrets](https://github.com/datum-cloud/env/pull/1) (#1), [End the secret prompt with Ctrl-D so pasted values keep lines](https://github.com/datum-cloud/env/pull/20) (#20), [Add the env plugin at v1.0.0](https://github.com/datum-cloud/datumctl-plugins/pull/301) (#301)
+</Update>
+
+<Update label="December 15, 2026" description="Networking" tags={["New", "Early access"]}>
+  ## Join a device to a gVPC network
+
+  Datum Connect [v0.1.0](https://github.com/datum-cloud/connect/releases/tag/v0.1.0) lets you join a macOS or Linux device to your project's gVPC networks with `datumctl connect join`. Applications on the device then reach workloads by their private addresses, and by name through the network's private DNS. Install it with `datumctl plugin install connect` from the **datum** catalog.
+
+  A project's gateways start when a device joins. Private DNS reaches a joined device only when the network has a workload attached. An existing installation upgrades in place and keeps its Connector key.
+
+  Connect is in preview. This release joins networks only: it doesn't share or dial services, connect peer networks, or support Windows. Checksums aren't publisher signatures, and the macOS binaries aren't notarized.
+
+  See [Join a device to a gVPC network](/connectors/join-networks).
+
+  Details: [Add Connect: controller, Go daemon and datumctl plugin](https://github.com/datum-cloud/connect/pull/133) (#133), [Add the connect plugin at v0.1.0](https://github.com/datum-cloud/datumctl-plugins/pull/299) (#299)
+</Update>
+
 <Update label="December 14, 2026" description="Account and billing" tags={["Fix"]}>
   ## Revoked sessions sign the browser out
 
