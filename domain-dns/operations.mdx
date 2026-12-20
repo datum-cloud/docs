@@ -109,7 +109,7 @@ For long TXT values such as DKIM keys, `--data` reads a file with `@path`, or st
 datumctl dns record create example.com selector1._domainkey TXT --data @dkim.txt
 ```
 
-A TXT value can be up to 2048 characters.
+A TXT value can be up to 2048 characters. A record that already holds a longer value keeps it until you change it.
 
 Two rules catch most mistakes:
 

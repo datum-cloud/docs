@@ -54,39 +54,15 @@ A healthy relay returns `{"status":"ok", ...}` with its version.
 
 When you start a tunnel, the tunnel agent picks its relays for you. It starts from Datum's list of relays, measures the latency to each one, and keeps the closest. You don't configure a relay to use a tunnel.
 
-Tunnels are managed with the `connect` plugin, which is in preview. It isn't in the official catalog yet, so install it from GitHub. This needs `datumctl` v0.24.0 or later:
-
-```bash
-datumctl plugin install datum-cloud/connect
-```
-
-Because the plugin comes from GitHub and not from a catalog, `datumctl plugin list` shows it as `third-party`.
-
-The plugin runs a small daemon on your machine that holds the device's Iroh endpoint and its connection to the relays. Everything is private by default: a service you share is reachable only by other Connectors in your project, unless you choose otherwise.
-
-| To | Run |
-| --- | --- |
-| Share a service on your machine with your project | `datumctl connect serve localhost:8080` |
-| Share it publicly, through Datum's edge | `datumctl connect serve localhost:8080 --public` |
-| Share it with one specific Connector | `datumctl connect serve localhost:22 --allow TEAMMATE_CONNECTOR` |
-| Reach a service that another Connector shares | `datumctl connect dial SERVER_CONNECTOR:22 --bind 2222` |
-| Join a [gVPC](/galactic-vpc/overview) network | `datumctl connect join NETWORK_NAME` |
-| See your Connector, services, and forwards | `datumctl connect status` |
-| Check the daemon and networking without changing anything | `datumctl connect doctor` |
-
-The first `serve` walks you through setup: it starts the daemon, uses your `datumctl login`, and enrolls the device in your current project. To enroll without sharing anything, or to reconnect later, run `datumctl connect up`. On a server without a browser, pass a service account's credentials with `datumctl connect up --credentials-file PATH`.
-
-Connectors find each other by name or public key, never by IP address. `dial` opens a port on your own machine, so in the example above, `ssh -p 2222 localhost` reaches the other Connector's SSH server through the tunnel, directly or through a relay.
-
-Public traffic reaches a `--public` service through Datum's edge. A request arrives at an [Application Load Balancer](/alb/overview), and Datum's Iroh gateway forwards it to your Connector by its endpoint ID. Your service answers on `localhost`, and nothing on your machine is exposed to the internet. The [Desktop Apps](/connectors/desktop-apps) use the same tunnels.
-
 <Note>
-  To pin a tunnel to specific relays, for example while you troubleshoot, set `DATUM_CONNECT_RELAY_URLS` to a comma-separated list of relay URLs before you start the daemon.
+  The `connect` plugin for `datumctl` no longer runs Iroh tunnels. Since Connect `v0.1.0`, it joins a device to a gVPC network through a managed gateway and doesn't use these relays. See [Join a device to a gVPC network](/connectors/join-networks).
 </Note>
+
+Public traffic reaches a tunnel through Datum's edge. A request arrives at an [Application Load Balancer](/alb/overview), and Datum's Iroh gateway forwards it to the tunnel by its endpoint ID. Your service answers on `localhost`, and nothing on your machine is exposed to the internet. The [Desktop Apps](/connectors/desktop-apps) use these tunnels.
 
 ## Where this is going
 
-Iroh connects any two endpoints, wherever they run. With the `connect` plugin, a workstation can already reach a service on another Connector by key, and a device can join a gVPC network. Datum's relays are built to grow that further: servers in an [alt cloud](https://www.alt-cloud.org/) and short-lived functions, such as on AWS Lambda, reaching your network and each other with no public addresses or open ports.
+Iroh connects any two endpoints, wherever they run. Datum's relays are built to grow that further: servers in an [alt cloud](https://www.alt-cloud.org/) and short-lived functions, such as on AWS Lambda, reaching your network and each other with no public addresses or open ports.
 
 <Note>
   This section describes where Datum is headed. Plans can change, and this isn't a commitment to deliver any feature or to meet any timeline.
