@@ -31,6 +31,18 @@ Each entry links to the original announcement in our [changelog discussions](htt
   Details: [Show customers their credit and what invoices used of it](https://github.com/datum-cloud/cloud-portal/pull/1941) (#1941), [Show the invoice dates billing has for the account](https://github.com/datum-cloud/cloud-portal/pull/1947) (#1947), [Stop using a contract's billing day once it ends](https://github.com/datum-cloud/cloud-portal/pull/1942) (#1942)
 </Update>
 
+<Update label="December 16, 2026" description="datumctl" tags={["New"]}>
+  ## Config and secrets with `datumctl env`
+
+  The `datumctl env` plugin lets you run a program with an app's config and secrets from your Datum Cloud project. `datumctl env NAME -- CMD` runs `CMD` with every key stored for app `NAME`. A key set twice for the same app stops the run.
+
+  `set`, `unset`, `list`, `import` and `convert-to-secret` manage an app's keys, and `import` reads a `.env` file, an `envdir` directory or a shell script. Secret values never come from the command line or appear in output. In v1.0.0, the secret prompt ends with Ctrl-D instead of Enter, so a pasted private key or certificate keeps all its lines.
+
+  Install it with `datumctl plugin install env`.
+
+  Details: [Add a command that runs programs with cloud config and secrets](https://github.com/datum-cloud/env/pull/1) (#1), [End the secret prompt with Ctrl-D so pasted values keep lines](https://github.com/datum-cloud/env/pull/20) (#20), [Add the env plugin at v1.0.0](https://github.com/datum-cloud/datumctl-plugins/pull/301) (#301)
+</Update>
+
 <Update label="December 15, 2026" description="Networking" tags={["New", "Early access"]}>
   ## Join a device to a gVPC network
 
