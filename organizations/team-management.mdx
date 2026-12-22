@@ -1,6 +1,6 @@
 ---
 title: "Team management"
-description: "Invite people to an organization, let them join by email domain, and manage their roles."
+description: "Invite people to an organization, let them join by email domain, and manage their roles and groups."
 ---
 
 To collaborate with team members, you create or join an organization. Owners manage its members on the organization's **Team** page in the Cloud Portal.
@@ -77,7 +77,27 @@ To stop offering membership, select **Turn off**. Offers that haven't been accep
 2. Select **Add role**, choose the organization or a single project under **Grant at scope**, and add the role. To take a role away, remove it from **Assigned Roles**.
 3. Select **Save Changes**.
 
-A role granted on the organization applies to all of its projects. **Effective Permissions** shows what the member can do with their current roles.
+A role granted on the organization applies to all of its projects. **Effective Permissions** shows what the member can do with the roles assigned to them directly. It doesn't include roles they get through a [group](#manage-access-with-groups).
+
+## Manage access with groups
+
+A group gives several members the same roles, so you can set access once instead of member by member. A group can hold roles on the whole organization, on single projects, or both.
+
+<Steps>
+  <Step title="Create the group">
+    On the **Team** page, open the **Groups** tab and select **Add group**. Names are 3 to 63 characters and use lowercase letters, numbers, and hyphens. They start with a letter and can't end with a hyphen.
+  </Step>
+  <Step title="Add members">
+    On the group's page, select **Manage Members**, choose people, and save. Only members of the organization can be in a group.
+  </Step>
+  <Step title="Give the group roles">
+    Select **Add role**, choose the organization or a project under **Grant at scope**, and add the role. Then select **Save Changes**.
+  </Step>
+</Steps>
+
+Roles from a group add to the roles a member already has. Taking someone out of a group doesn't change the roles assigned to them directly.
+
+To delete a group, select **Delete group** on its row in the **Groups** tab. Everyone in it loses the roles they had through it.
 
 ## Remove a member or leave
 
