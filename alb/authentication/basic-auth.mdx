@@ -174,9 +174,7 @@ datumctl delete secret ALB_NAME-htpasswd
 
 To remove Basic Auth set up with `datumctl alb auth set`, run `datumctl alb auth unset ALB_NAME`.
 
-<Note>
-  **Known issue:** `datumctl alb auth unset` and `datumctl alb delete` leave the Secret `ALB_NAME-basic-auth` behind, and deleting it can leave it in `Terminating` indefinitely, held by the finalizer `gateway.networking.datumapis.com/gateway-resource-replicator`. The Secret no longer protects anything. Don't remove the finalizer yourself. Contact support if you need it gone.
-</Note>
+Deleting the load balancer, or the security policy `datumctl alb auth set` created, also deletes the Secret `ALB_NAME-basic-auth`. A Secret you created yourself, such as `ALB_NAME-htpasswd`, stays until you delete it.
 
 ## Troubleshooting
 
