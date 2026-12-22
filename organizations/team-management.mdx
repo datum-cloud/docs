@@ -1,13 +1,9 @@
 ---
 title: "Team management"
-description: "Invite team members to an organization and assign them roles. Documentation is coming soon."
+description: "Invite people to an organization, let them join by email domain, and manage their roles."
 ---
 
-<Info>
-  **Coming soon.** Datum is still being built, and documentation for this topic is on the way.
-</Info>
-
-To collaborate with team members, you create or join an organization. This page will describe how to invite team members, change their roles, and remove them.
+To collaborate with team members, you create or join an organization. Owners manage its members on the organization's **Team** page in the Cloud Portal.
 
 ## Roles
 
@@ -17,6 +13,15 @@ Organizations support the following coarse-grained roles:
 - **Editors** - Control over all resources in an organization, except for team members.
 - **Viewers** - Read-only access to all resources in an organization.
 
+## Invite team members
+
+1. On your organization's **Team** page, select **Invite Member**.
+2. Choose the role they get when they join.
+3. Enter one or more email addresses.
+4. Select **Invite**.
+
+To withdraw an invitation that hasn't been accepted, select **Cancel** on its row.
+
 ## Invitation expiry
 
 An invitation to join an organization expires seven days after it's sent. This gives someone new to Datum time to create an account before they accept.
@@ -25,7 +30,64 @@ On your organization's **Team** page, each pending invitation shows when it expi
 
 If you open an invitation link that has expired, Datum Cloud shows **This invitation has expired**. Ask the person who invited you to send a new invitation. If the invitation may have gone to a different email address, the page shows the address you're signed in with and a link to sign out, so you can sign in with the invited address instead.
 
-## In the meantime
+## Let people join by email domain
+
+Organization owners can let anyone with an email address at your company's domain join without an invitation. People at the domain get an offer to join, and nobody becomes a member until they accept. There's no approval step for owners, who get an email when someone joins.
+
+This doesn't require people at your domain to use your organization. They can decline the offer or create an organization of their own.
+
+<Steps>
+  <Step title="Verify your domain">
+    Add your company's domain to any project in the organization, then [verify it](/domain-dns/domains#verify-a-domain).
+  </Step>
+  <Step title="Choose who can join">
+    In your organization's **Settings**, open **General** and find **Allowed email domains**. Select up to 10 verified domains, and the role people get when they join.
+  </Step>
+  <Step title="Turn it on">
+    Select **Turn on**. The badge on the card changes to **On** once Datum confirms that the domains are verified.
+  </Step>
+</Steps>
+
+People see the offer during onboarding or in the notification bell. They can also list offers with `datumctl`, then accept one using the organization ID from that list:
+
+```bash
+datumctl invitations
+datumctl invitations accept ORGANIZATION
+```
+
+The badge shows whether people can join:
+
+| Badge | Meaning |
+| --- | --- |
+| **On** | People at the listed domains are offered membership. |
+| **Paused** | At least one listed domain isn't verified in any of the organization's projects. The card shows which one. Domains that are still verified keep working. |
+| **Checking** | Datum hasn't confirmed the domains yet. |
+
+Keep these limits in mind:
+
+- Public email providers, such as `gmail.com`, can't be allowed domains.
+- An address must match a listed domain exactly. Allowing `example.com` doesn't include `eu.example.com`.
+- Someone who already has an invitation to the organization doesn't get an offer, even if that invitation has expired or they declined it. For an expired invitation, select **Resend** on the **Team** page.
+
+To stop offering membership, select **Turn off**. Offers that haven't been accepted are withdrawn, and current members keep their access.
+
+## Change a member's roles
+
+1. On the **Team** page, select the member.
+2. Select **Add role**, choose the organization or a single project under **Grant at scope**, and add the role. To take a role away, remove it from **Assigned Roles**.
+3. Select **Save Changes**.
+
+A role granted on the organization applies to all of its projects. **Effective Permissions** shows what the member can do with their current roles.
+
+## Remove a member or leave
+
+To remove someone, select **Remove member** on their row. To leave an organization yourself, select **Leave team** on your own row.
+
+An organization must have at least one Owner. If you're the last one, make another member an Owner before you leave.
+
+If someone you remove has an email address at an [allowed email domain](#let-people-join-by-email-domain), they're offered membership again. To prevent that, turn off joining for the domain.
+
+## Related pages
 
 - [Account setup](/getting-started/account-setup) — create an account and an organization.
 - [Service accounts](/projects/service-accounts) — non-human identities for automation.
