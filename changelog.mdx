@@ -12,7 +12,7 @@ Each entry links to the original announcement in our [changelog discussions](htt
 
   The network-services-operator [v0.47.0](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.47.0) and [v0.47.1](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.47.1) releases clean up after deleted load balancers and connectors, and report backend mistakes on the proxy. They take effect once they are deployed.
 
-  - **WAF and Basic Auth go with their proxy:** deleting an Application Load Balancer (ALB) or tunnel also deletes its traffic protection policy, its security policy and the Basic Auth Secret named for that policy, so a later proxy with the same name doesn't get the old WAF settings or credentials.
+  - **WAF and Basic Auth go with their proxy:** deleting an Application Load Balancer (ALB) or tunnel also deletes its traffic protection policy and its security policy, so a later proxy with the same name doesn't get the old WAF or Basic Auth settings.
   - **Backend mistakes on the proxy:** an HTTPS backend with no certificate hostname, or a backend port its endpoints don't serve, leaves the proxy not programmed with the reason `BackendHostnameMissing` or `BackendPortNotFound`.
   - **Old connector records leave DNS:** when a connector changes its key or is deleted, the DNS record sets of its older keys leave public DNS.
 

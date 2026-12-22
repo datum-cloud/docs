@@ -174,7 +174,7 @@ datumctl delete secret ALB_NAME-htpasswd
 
 To remove Basic Auth set up with `datumctl alb auth set`, run `datumctl alb auth unset ALB_NAME`.
 
-Deleting the load balancer, or the security policy `datumctl alb auth set` created, also deletes the Secret `ALB_NAME-basic-auth`. A Secret you created yourself, such as `ALB_NAME-htpasswd`, stays until you delete it.
+`datumctl alb auth unset` and `datumctl alb delete` delete the policy and the Secret `ALB_NAME-basic-auth` together. Deleting a load balancer any other way deletes its security policy but leaves the Secret, so delete the Secret yourself.
 
 ## Troubleshooting
 
