@@ -7,6 +7,22 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 19, 2026" description="Networking" tags={["Fix"]}>
+  ## Proxy cleanup and clearer backend errors
+
+  The network-services-operator [v0.47.0](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.47.0) and [v0.47.1](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.47.1) releases clean up after deleted load balancers and connectors, and report backend mistakes on the proxy. They take effect once they are deployed.
+
+  - **WAF and Basic Auth go with their proxy:** deleting an Application Load Balancer (ALB) or tunnel also deletes its traffic protection policy, its security policy and the Basic Auth Secret named for that policy, so a later proxy with the same name doesn't get the old WAF settings or credentials.
+  - **Backend mistakes on the proxy:** an HTTPS backend with no certificate hostname, or a backend port its endpoints don't serve, leaves the proxy not programmed with the reason `BackendHostnameMissing` or `BackendPortNotFound`.
+  - **Old connector records leave DNS:** when a connector changes its key or is deleted, the DNS record sets of its older keys leave public DNS.
+
+  Policies on live proxies keep working unchanged. A Basic Auth Secret no longer stays in `Terminating` after its policy is deleted, and Secrets already stuck are released. A policy whose proxy was deleted before v0.47.0 stays, and a later proxy with the same name still gets it, so remove each such policy once by hand. A proxy you delete and create again under the same name loses its policy if you apply the same policy again before garbage collection removes it. Delete the policy and create it again instead.
+
+  See [Basic Auth](/alb/authentication/basic-auth).
+
+  Details: [Remove WAF and Basic Auth with their proxy](https://github.com/datum-cloud/network-services-operator/pull/1048) (#1048), [Stop counting route mistakes and races as errors](https://github.com/datum-cloud/network-services-operator/pull/1032) (#1032), [Release every DNS record set a connector claims](https://github.com/datum-cloud/network-services-operator/pull/1060) (#1060)
+</Update>
+
 <Update label="December 18, 2026" description="Cloud Portal" tags={["Improved"]}>
   ## Faster page loads in the portal
 
