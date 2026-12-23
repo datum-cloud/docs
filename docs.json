@@ -165,7 +165,8 @@
                       "alb/configuration/waf",
                       "alb/configuration/wildcard-hostnames",
                       "alb/configuration/load-balancing",
-                      "alb/configuration/failover"
+                      "alb/configuration/failover",
+                      "alb/configuration/gateway-api"
                     ]
                   },
                   {
@@ -173,8 +174,14 @@
                     "root": "alb/authentication/overview",
                     "pages": [
                       "alb/authentication/basic-auth",
+                      "alb/authentication/api-keys",
+                      "alb/authentication/jwt",
+                      "alb/authentication/oidc",
                       "alb/authentication/oidc-google",
-                      "alb/authentication/oidc-auth0"
+                      "alb/authentication/oidc-auth0",
+                      "alb/authentication/authorization",
+                      "alb/authentication/cors",
+                      "alb/authentication/per-path"
                     ]
                   },
                   {
@@ -214,6 +221,7 @@
                 "pages": [
                   "connectors/overview",
                   "connectors/tunnels",
+                  "connectors/join-networks",
                   "connectors/desktop-apps",
                   "connectors/operations",
                   "connectors/observability",
@@ -330,6 +338,12 @@
               "datumctl/compute/scaling-and-operations",
               "datumctl/compute/viewing-logs",
               "datumctl/compute/destroying-workloads"
+            ]
+          },
+          {
+            "group": "Config & secrets",
+            "pages": [
+              "datumctl/env"
             ]
           },
           {

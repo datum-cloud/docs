@@ -1,0 +1,162 @@
+---
+title: "Join a device to a gVPC network"
+sidebarTitle: "Join networks"
+description: "Use the datumctl connect plugin to join a macOS or Linux device to your project's gVPC networks and reach workloads by their private addresses."
+---
+
+The `connect` plugin for `datumctl` joins a macOS or Linux device to your project's [gVPC](/galactic-vpc/overview) networks. Applications on the device then reach workloads in the network by their private addresses, with the tools you already use. The device appears in the project as a Connector.
+
+Connect is in preview. Since `v0.1.0`, it ships a daemon written in Go that joins networks. It doesn't share or dial services, connect peer networks, or support Windows. Earlier previews shipped a daemon that shared and dialed services; see [Upgrade from an earlier preview](#upgrade-from-an-earlier-preview).
+
+## Before you begin
+
+You need:
+
+- A macOS or Linux device, on amd64 or arm64.
+- `datumctl`, signed in to Datum with `datumctl login`, and the project selected.
+- A gVPC network in the project. Connect doesn't create the network for you.
+- An administrator password on the device for the first join.
+- Permission to enroll a Connector and create network bindings in the project. To let a join create the network's gateway, you also need permission to create a `ConnectGateway`.
+
+## Install the plugin
+
+To install the plugin from the official **datum** catalog, run the following command. For how catalogs, upgrades, and removal work, see [Using plugins](/datumctl/plugins/using-plugins).
+
+```bash
+datumctl plugin install connect
+```
+
+The catalog installs only the plugin. The plugin offers to download the matching daemon on the first `datumctl connect up`, and the network helper on the first `join`, from the same [GitHub release](https://github.com/datum-cloud/connect/releases). It checks each download against that release's checksums. The catalog offers the plugin for macOS and Linux only.
+
+<Note>
+  Checksums verify that a download is intact, not who published it. The macOS binaries aren't notarized.
+</Note>
+
+## Connect the device
+
+To enroll the device in your project, run the following command in an interactive terminal:
+
+```bash
+datumctl connect up
+```
+
+`up` offers to install the daemon as a background service for your user, uses your `datumctl` login and project, and enrolls the device as a Connector. On a project where Connect was just enabled, `up` waits up to a minute for Connect to be ready. If it still fails with "retry in a minute", run `up` again.
+
+On a machine with no interactive user, pass a credentials file instead:
+
+```bash
+datumctl connect up --credentials-file /absolute/path/credentials.json
+```
+
+## Join a network
+
+To join a network, run:
+
+```bash
+datumctl connect join NETWORK --project PROJECT
+```
+
+The first join shows the networking policy it needs and asks for an administrator password once to install the network helper. Approve only the routes you expect to reach through this network. Later joins of networks inside that policy don't prompt. The helper applies the interface, routes, and private DNS, and never holds your cloud credentials or the Connector's key.
+
+When `join` reports that the attachment is connected, reach a workload by its private address:
+
+```bash
+curl -g -i 'http://[INSTANCE_IPV6_ADDRESS]:PORT/'
+```
+
+The attachment uses IPv6 inside the network. The network's firewall rules still decide which workloads accept the traffic, and the workload must listen on the port. This is private network access, not public ingress.
+
+### Reach workloads by name
+
+A joined device can use the network's [private DNS](/domain-dns/private-dns). Names in the network's private zones go to the network's resolver through the tunnel, and every other name keeps using the device's own DNS. The first join's approval lists the domains, and `datumctl connect status` shows the resolver and domain for each network.
+
+On Linux with systemd-resolved, the network helper sets this up on the tunnel interface when you join, and removes it when you leave. It doesn't edit `/etc/resolv.conf`. Reach a workload by its private name:
+
+```bash
+curl -i 'http://HOSTNAME.ZONE:PORT/'
+```
+
+On macOS, and on Linux without systemd-resolved, the helper doesn't change the device's DNS settings. The resolver is still reachable through the network, and `datumctl connect status` says that private DNS isn't set up on this device. Query the resolver directly, or configure the device to send the network's domains to it:
+
+```bash
+dig AAAA HOSTNAME.ZONE @RESOLVER_ADDRESS
+```
+
+<Note>
+  Private DNS reaches a joined device only when the network has a workload attached. A network with no workload doesn't serve private DNS to joined devices yet.
+</Note>
+
+The daemon attaches its joined networks again after it restarts or the project resumes.
+
+### Choose or create a gateway
+
+A device joins a network through one of the project's managed gateways. The gateway starts when a device joins. When more than one gateway serves the network, choose one with `--gateway GATEWAY`, and the daemon remembers the choice.
+
+When the project has no gateway for the network, `join` offers to create one. In a terminal, it explains what that means and asks a yes or no question. A script never prompts; pass `--create-gateway` instead:
+
+```bash
+datumctl connect join NETWORK --project PROJECT --create-gateway
+```
+
+This creates one gateway, named after the network, that runs in every available location. A gateway counts against the project's gateway quota, and every device connected to the project can use it. `leave` doesn't delete it. To delete a gateway nobody needs, run:
+
+```bash
+datumctl delete connectgateway NAME --project PROJECT
+```
+
+A new gateway can take a few minutes to set up, and `join` waits for it. The wait ends when the join succeeds, on any other error, when you press Ctrl-C, or when `--wait-timeout` passes. Without `--wait-timeout`, a join from a script or CI job stops after 15 minutes, and a join from a terminal has no limit. `--wait-timeout 0` removes the limit. Ctrl-C and the timeout exit with status 1; run the same command again to continue.
+
+### Which location serves the device
+
+A gateway runs in several locations. When you join, the daemon measures how long a connection takes to each ready location and asks to be served from the fastest. `datumctl connect status` shows the location next to the gateway name. A device that travels moves the next time it joins, so run `join` again after you move.
+
+## Check the connection
+
+To inspect the attachment and the local components, run:
+
+```bash
+datumctl connect status
+datumctl connect doctor
+datumctl connect daemon status
+```
+
+The daemon writes structured logs to `daemon.log` in its state directory:
+
+- macOS: `~/Library/Application Support/datumctl/connect/daemon/daemon.log`
+- Linux: `~/.local/state/datumctl/connect/daemon/daemon.log`
+
+If `curl` times out, check `datumctl connect status`, the gateway's status, the workload's listener, and the network's firewall rules.
+
+## Leave a network
+
+Leaving works at three levels:
+
+1. `datumctl connect leave NETWORK` detaches the device. The daemon closes the tunnel, removes the interface, its routes, and its private DNS, and stops reconnecting. The device's binding stays in the project, so a later join reuses it.
+2. `datumctl connect leave NETWORK --remove-binding` also deletes the device's binding. This revokes the device's access to that network's gateway. Its access to other networks isn't affected.
+3. Deleting the device's Connector revokes it on every network in the project at once. `datumctl connect status` shows the Connector name:
+
+   ```bash
+   datumctl delete connectors.connect.datumapis.com NAME --project PROJECT
+   ```
+
+To disconnect the device from the project, run `datumctl connect down`.
+
+## Upgrade from an earlier preview
+
+To upgrade, run `datumctl plugin upgrade connect`. When the plugin and the installed daemon come from different releases, the plugin upgrades the daemon the next time you run `join`, `up`, or `install`. The service keeps its name and state, the device keeps its Connector key, and a credentials file stays in use. An upgrade briefly interrupts active connections, and restores the previous service if the new daemon doesn't start.
+
+The earlier daemon's shared services, dials, and peer networks aren't carried over. Its joined networks report that they need approval until you run `datumctl connect join NETWORK` for each. The first of these joins installs the new network helper.
+
+A system service that an earlier preview installed isn't upgraded. Remove it, then run `up`:
+
+```bash
+sudo datumctl connect daemon uninstall --system
+datumctl connect up
+```
+
+## Limitations
+
+- macOS and Linux only. On Windows, the plugin prints its help and version, and every other command exits with "Connect does not support Windows yet".
+- No sharing or dialing of services, and no peer networks.
+- The daemon runs as your user, not as a system service.
+- The network helper sets up private DNS only on Linux with systemd-resolved. On macOS, configure the device's resolver yourself.
