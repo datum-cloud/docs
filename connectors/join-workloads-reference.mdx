@@ -1,0 +1,114 @@
+---
+title: "Workload join reference"
+sidebarTitle: "Reference"
+description: "Supported issuers, token requirements, limits, refusals, and ways to end access for workloads that join a gVPC network."
+---
+
+This page lists the rules and limits for workloads that join a gVPC network [from Kubernetes](/connectors/join-workloads-kubernetes) or [from other issuers](/connectors/join-workloads-issuer).
+
+## Supported issuers
+
+| Issuer | Every access rule must require |
+| --- | --- |
+| Amazon EKS cluster, except in AWS China | `/sub`, the service account |
+| Azure AKS cluster with its OIDC issuer turned on | `/sub`, the service account |
+| Google GKE cluster | `/sub`, the service account |
+| Auth0 tenant, at its own `auth0.com` address | `/sub`, the application |
+| GitHub Actions, `https://token.actions.githubusercontent.com` | `/repository_owner_id`, `/repository_id`, or `/enterprise_id` |
+| GitLab.com, `https://gitlab.com` | `/namespace_id` or `/project_id` |
+
+<Warning>
+  On their own, the GitHub and GitLab claims let in every workflow in that enterprise, organization, group, or repository. Also require claims that narrow it to the jobs you mean, such as `/environment` or `/ref`.
+</Warning>
+
+Other issuers aren't supported yet. Most are refused, and so are custom domains, because a domain can change hands. To ask for another issuer, contact [support@datum.net](mailto:support@datum.net).
+
+## Token requirements
+
+| Requirement | Value |
+| --- | --- |
+| Audience (`aud`) | The `AUDIENCE` of the location you join at. Each location has its own. |
+| Token ID (`jti`) | Required. Kubernetes adds one from version 1.30. |
+| Signing algorithm | RS256, ES256, or EdDSA with an Ed25519 key |
+| Lifetime | An hour or less. To accept up to 24 hours, register the issuer with `--max-token-lifetime`. |
+
+<Warning>
+  Anyone who holds a token can use it until it expires. Keep lifetimes short, and don't log or share tokens.
+</Warning>
+
+## Access rules
+
+- **Claims:** a token must carry every `--claim` in the rule, with exactly that text. A rule takes up to 16 claims, from the token's top level. There are no wildcards, and a claim that isn't text, such as a number, never matches.
+- **Reach:** a rule lets the workload send to the whole network. The network's firewall rules decide what answers.
+- **One rule for each issuer and network:** two enabled rules for the same pair stop both, and end their live sessions. So a cluster can bring only one service account into a network, and an Auth0 tenant only one application, in as many copies as the [limits](#limits) allow.
+- **Replaced networks and issuers:** if you delete a network or an issuer and create it again, delete its rules and create them again too.
+
+## Signing keys
+
+Datum fetches the issuer's public keys. A new key can take up to about an hour to count, so publish it before you sign with it. If Datum can't reach the issuer, it uses the last keys for up to 24 hours. After that, workloads can't join and their live sessions end.
+
+An access rule can't use an issuer registered with `--jwks-url`.
+
+<Warning>
+  Whoever changes an issuer's keys or required claims decides which workloads can join every network that has a rule on it. So changing one also takes permission to use the project's networks.
+</Warning>
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Workloads of one project joined at once | 16 on each gateway instance. A location can run more than one instance. |
+| Sessions for each token | One at a time on each gateway instance |
+| Session length | Until the token expires. `connect-go` then joins again with a new token. |
+| Address | IPv6 only, and it can change with each join. Don't identify a workload by its address. |
+| Private DNS names | Don't resolve for a joined workload. Use addresses. |
+
+## When a workload can't join
+
+| What you see | What to do |
+| --- | --- |
+| `Accepted` is `False` on the rule | Run `datumctl iam access-rule show NAME`. The message says what to change. If it names the issuer, run `datumctl iam issuer show ISSUER` too. |
+| The rule is accepted, but nothing can join yet | An accepted rule reaches your gateways a few seconds later. To check, list the [locations](/connectors/join-workloads-kubernetes#join-the-network) again, and look for `True` under `READY`. |
+| `401` or `403` from the gateway | The token doesn't match an accepted rule or the [token requirements](#token-requirements). Decode it on your own machine and compare. |
+| `503` from the gateway | The token is already in use, your project is at its limit, or the gateway is full or not ready. `connect-go` tries again by itself. After a crash or a dropped connection, a workload usually gets back in within a minute. |
+
+## End access
+
+Datum doesn't check with your platform again once a workload has joined. Each of these ends live sessions too:
+
+| To end | Do this |
+| --- | --- |
+| One rule's access | Run `datumctl iam access-rule disable NAME`. |
+| Everything from one issuer, such as when its signing key is stolen | Run `datumctl iam issuer disable NAME`. |
+
+## Create a gateway
+
+If the project has never used Connect, run `datumctl services enable connect.datumapis.com --wait` first.
+
+Create one only if the network has none. Save the following as `gateway.yaml`, with your network's name:
+
+```yaml
+apiVersion: connect.datumapis.com/v1alpha1
+kind: ConnectGateway
+metadata:
+  name: NETWORK
+spec:
+  contractVersion: managed-network-v1
+  networkRef: NETWORK
+  placement:
+    locationSelector:
+      matchExpressions:
+        - key: topology.datum.net/region
+          operator: Exists
+    availability:
+      minReady: 1
+```
+
+Apply it, then wait until a location is ready:
+
+```bash
+datumctl apply -f gateway.yaml
+datumctl get connectgatewayplacements
+```
+
+The gateway runs in every available location and counts against the project's gateway quota.

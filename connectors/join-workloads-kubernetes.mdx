@@ -1,0 +1,159 @@
+---
+title: "Join a Kubernetes workload to a gVPC network"
+sidebarTitle: "From Kubernetes"
+description: "Let a pod in your own Kubernetes cluster join your gVPC network as its service account, with no Datum credential to store."
+---
+
+A pod in your own Kubernetes cluster can join your [gVPC](/galactic-vpc/overview) network and reach its workloads by their private addresses. The pod proves who it is with its service account, so there's no Datum credential to create, store, or rotate.
+
+This page uses Amazon EKS as the example. The steps are the same for Azure AKS and Google GKE. For a workload that doesn't run in Kubernetes, see [Join a workload with another token issuer](/connectors/join-workloads-issuer).
+
+<Note>
+  Joining workloads is in preview.
+</Note>
+
+## Before you begin
+
+You need:
+
+- An EKS cluster that runs Kubernetes 1.30 or later, and the AWS CLI.
+- To be an [**Owner**](/organizations/team-management) of the organization.
+- `datumctl`, signed in to your project, with the `iam` and `network` [plugins](/datumctl/plugins/using-plugins).
+- A gVPC network with a managed gateway. If a device has joined the network, it has one. Otherwise, [create a gateway](/connectors/join-workloads-reference#create-a-gateway).
+
+## Join the network
+
+<Steps>
+  <Step title="Let a service account in">
+    Register your cluster, then let one of its service accounts join. This example uses `billing` in the `payments` namespace. To find your network's name, run `datumctl get networks`.
+
+    ```bash
+    ISSUER=$(aws eks describe-cluster --name CLUSTER \
+      --query cluster.identity.oidc.issuer --output text)
+
+    datumctl iam issuer create prod-cluster --issuer-url "$ISSUER" --wait
+
+    datumctl iam access-rule create billing --issuer prod-cluster --network NETWORK \
+      --claim /sub=system:serviceaccount:payments:billing
+    ```
+
+    On AKS or GKE, use the `issuer` that `kubectl get --raw /.well-known/openid-configuration` prints, with any slash at its end. For now, a cluster can bring only one service account into each network.
+
+    <Warning>
+      Anyone who can run a pod as this service account, or create a token for it, can join your network. Use a service account that only this app uses.
+    </Warning>
+  </Step>
+
+  <Step title="Give the pod a token for Datum">
+    List the locations of your gateways:
+
+    ```bash
+    datumctl get connectgatewayplacements \
+      -o custom-columns='GATEWAY:.spec.gatewayRef,LOCATION:.spec.locationRef,HOSTNAME:.status.hostname,AUDIENCE:.status.workloadJoin.audience,SELECTOR:.status.workloadJoin.vpcSelector,READY:.status.conditions[?(@.type=="WorkloadIdentityProgrammed")].status'
+    ```
+
+    Pick your network's location that is closest to the pod and `True` under `READY`, and use the values in that row. A new rule can take a few seconds to get there. If you have more than one gateway, `datumctl get connectgateways -o custom-columns='GATEWAY:.metadata.name,NETWORK:.spec.networkRef'` shows which network each one serves.
+
+    Then add a token for that `AUDIENCE` to the pod's spec, where `app` is your container. Kubernetes' default token is only for the cluster's own API server, so Datum refuses it.
+
+    ```yaml
+    spec:
+      serviceAccountName: billing
+      containers:
+        - name: app
+          volumeMounts:
+            - name: datum-token
+              mountPath: /var/run/secrets/datum
+      volumes:
+        - name: datum-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: AUDIENCE
+    ```
+  </Step>
+
+  <Step title="Join from your app">
+    Add [`connect-go`](https://github.com/datum-cloud/connect-go), Datum's Go library, with `go get go.datum.net/connect-go`. It needs Go 1.27.5 or later, and no root access. This program joins, then opens a page on one of the network's workloads:
+
+    ```go
+    package main
+
+    import (
+        "context"
+        "log"
+        "net/http"
+        "time"
+
+        "go.datum.net/connect-go"
+        "go.datum.net/connect-go/credential"
+        "go.datum.net/connect-go/masque"
+        "go.datum.net/connect-go/netstack"
+    )
+
+    func main() {
+        client, err := connect.New(connect.Config{
+            MASQUE:     masque.Config{Authority: "HOSTNAME", VPC: "SELECTOR"},
+            Credential: credential.File("/var/run/secrets/datum/token"),
+        })
+        if err != nil {
+            log.Fatal(err)
+        }
+        network, err := netstack.New(netstack.Options{})
+        if err != nil {
+            log.Fatal(err)
+        }
+
+        // Stay joined, and try again if Datum refuses the token.
+        go func() {
+            for {
+                log.Print(client.Run(context.Background(), network))
+                time.Sleep(30 * time.Second)
+            }
+        }()
+        go func() {
+            for event := range client.Events() {
+                if event.State == connect.StateUp || event.State == connect.StateFallback {
+                    if err := network.Apply(event.Network); err != nil {
+                        log.Print(err)
+                    }
+                }
+            }
+        }()
+
+        // Connections made with network.DialContext use the gVPC network.
+        web := http.Client{
+            Transport: &http.Transport{DialContext: network.DialContext},
+            Timeout:   time.Minute,
+        }
+        resp, err := web.Get("http://[INSTANCE_IPV6_ADDRESS]:PORT/")
+        if err != nil {
+            log.Fatal(err)
+        }
+        defer resp.Body.Close()
+        log.Print(resp.Status)
+    }
+    ```
+
+    The request waits until the app has joined. The network's firewall rules decide which workloads answer.
+  </Step>
+</Steps>
+
+<Note>
+  This example prints the status and exits. In an app that keeps running, the library joins again when the token expires, after an hour, usually within seconds. Connections open at that moment are cut, so make your app retry.
+</Note>
+
+## End access
+
+To end the service account's sessions and stop it from joining, disable its rule:
+
+```bash
+datumctl iam access-rule disable billing
+```
+
+<Warning>
+  Deleting the service account isn't enough. Its session, and any token it already has, keep working until the token expires.
+</Warning>
+
+For the other ways, and for limits and refusals, see [Workload join reference](/connectors/join-workloads-reference).
