@@ -108,7 +108,7 @@ The same mechanism carries more than traffic between Instances. Anything that ne
 ```mermaid
 flowchart TB
   NET["Clients on the internet"]
-  ENV["Envoy · ALB<br/>Datum edge, every location"]
+  ENV["Envoy · ALB<br/>Datum edge, every ALB location"]
   CO["Connectors<br/>your sites and clouds · planned"]
   BB["SRv6 backbone<br/>plain IPv6 between every Datum location"]
   CI["Your Compute Instances<br/>on your gVPC network, every location"]
