@@ -84,9 +84,9 @@ The following table maps the parts of a proxy configuration you use most:
 
 For Apache, Caddy, and Traefik equivalents, and for every NGINX directive, see [Directive mapping](https://github.com/datum-labs/shorts/blob/main/gists/alb/alb-as-httpd-reference.md#directive-mapping) in the reference.
 
-Your ALB hostname is anycast. Each request reaches the nearest [Datum location](/locations), where a managed fleet of Envoy proxies ends TLS and forwards plain HTTP to a healthy Instance. There is no proxy server for you to size, patch, or reload.
+Your ALB hostname is anycast. Each request reaches the nearest [ALB location](/alb/overview#how-it-works), where a managed fleet of Envoy proxies ends TLS and forwards plain HTTP to a healthy Instance. There is no proxy server for you to size, patch, or reload.
 
-Changes take up to three minutes to reach every location, and usually less than a minute. Check for the new behavior before you test anything else. For how to wait for a change from a script, see [Edge model](https://github.com/datum-labs/shorts/blob/main/gists/alb/alb-as-httpd-reference.md#edge-model) in the reference.
+Changes take up to three minutes to reach every ALB location, and usually less than a minute. Check for the new behavior before you test anything else. For how to wait for a change from a script, see [Edge model](https://github.com/datum-labs/shorts/blob/main/gists/alb/alb-as-httpd-reference.md#edge-model) in the reference.
 
 ### What stays in your app
 
@@ -565,7 +565,7 @@ x-request-id: b7970a87-d84b-4503-aa96-6a7fd6bfc174
 
 ### Placement and scaling
 
-The ALB runs in every Datum location and scales with traffic, so you don't size it. Where you run Instances decides how close your app is to users. For more information, see [Placement and scaling](/compute/placement-and-scaling).
+The ALB runs in every [ALB location](/alb/overview#how-it-works) and scales with traffic, so you don't size it. Where you run Instances decides how close your app is to users. For more information, see [Placement and scaling](/compute/placement-and-scaling).
 
 To see where your Instances run, run the following command:
 

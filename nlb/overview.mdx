@@ -22,8 +22,8 @@ For HTTP, HTTPS, gRPC, and WebSockets, use the [Application Load Balancer](/alb/
 | Routing | One listener to one backend port | By hostname, path, and headers, across several origins |
 | Protection | None. Your workload sees the raw traffic. | Web application firewall, authentication |
 | Backends | [Compute](/compute/overview) workloads, through a [network service](/galactic-vpc/networks/network-services) | Compute workloads, public origins, and [Connector tunnels](/connectors/tunnels) |
-| Addresses | A public IPv6 address and hostname in each location where your workload runs. IPv4 on request. | Anycast hostnames served from every Datum location |
-| Locations | `us-central-1`, `us-east-1`, and `us-west-1` in early access | Every Datum location |
+| Addresses | A public IPv6 address and hostname in each location where your workload runs. IPv4 on request. | Anycast hostnames served from every ALB location |
+| Locations | `us-central-1`, `us-east-1`, and `us-west-1` in early access | Every [ALB location](/alb/overview#how-it-works) |
 
 If your service speaks HTTP, use an ALB, even when it isn't a website. The ALB adds TLS certificates, a firewall, and routing that an NLB doesn't have.
 

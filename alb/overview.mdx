@@ -22,12 +22,12 @@ Application Load Balancers help you protect and route internet traffic to your b
 
 ## How it works
 
-An ALB isn't a server you size or place. You declare it once in your project, and Datum serves it from Envoy in every Datum location:
+An ALB isn't a server you size or place. You declare it once in your project, and Datum serves it from Envoy in three [locations](https://www.datum.net/locations): `us-central-1` (Dallas), `us-east-1` (Ashburn), and `us-west-1` (San Jose). These are the *ALB locations*:
 
 ```mermaid
 flowchart LR
   C["Clients<br/>browsers · apps · AI agents"]
-  subgraph loc["Nearest Datum location"]
+  subgraph loc["Nearest ALB location"]
     E["Envoy · your ALB<br/>TLS · WAF · routes · auth"]
   end
   O["Public origin<br/>an existing site or API"]
@@ -45,9 +45,9 @@ flowchart LR
   linkStyle 0,1,2,3 stroke:#5A5F6B,stroke-width:1.4px
 ```
 
-- **Clients reach the nearest location.** Your ALB's hostnames are anycast, so each request arrives at the nearest Datum location. Envoy there terminates TLS, runs the firewall, and applies your routes.
-- **Datum runs and scales the proxies.** Envoy runs as a shared fleet in every location, serving every customer's ALBs. Creating an ALB doesn't start new infrastructure, and you don't choose locations or capacity.
-- **Changes reach every location.** When you change an ALB, Datum publishes the new configuration to Envoy in every location.
+- **Clients reach the nearest ALB location.** Your ALB's hostnames are anycast, so each request arrives at the nearest location that serves ALB. Envoy there terminates TLS, runs the firewall, and applies your routes.
+- **Datum runs and scales the proxies.** Envoy runs as a shared fleet in every ALB location, serving every customer's ALBs. Creating an ALB doesn't start new infrastructure, and you don't choose locations or capacity.
+- **Changes reach every ALB location.** When you change an ALB, Datum publishes the new configuration to Envoy in every ALB location.
 - **Your origin can be anywhere.** An origin can be a public site, reached over HTTPS on the internet; [Compute Instances](/compute/compute-and-alb), reached over plain HTTP on your private [gVPC](/galactic-vpc/overview) network; or a service on your own machine, reached through a [Connector tunnel](/connectors/tunnels).
 
 For Compute origins, Envoy prefers an Instance in the same location, and sends the request to the nearest location with a healthy Instance when there isn't one. For how Datum runs Envoy, including how it reaches your private network without ever reaching another customer's, see [Envoy](/platform/envoy).
