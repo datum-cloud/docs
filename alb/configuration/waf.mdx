@@ -4,7 +4,7 @@ description: "Enable and configure the Coraza OWASP WAF for a Datum Application 
 sidebarTitle: "Web application firewall"
 ---
 
-When NSO reconciles an `HTTPProxy`, it creates a `gateway.networking.k8s.io/v1 HTTPRoute` with the same name and namespace. The `TrafficProtectionPolicy` targets this `HTTPRoute` — targeting the `HTTPProxy` directly is not supported.
+When you create an `HTTPProxy`, Datum creates a `Gateway` and an `HTTPRoute` with the same name and namespace. Attach the `TrafficProtectionPolicy` to the `Gateway`, which is also where `datumctl alb` and the cloud portal attach it. You can target the `HTTPRoute` instead when [only part of the traffic needs different settings](#target-a-route-or-a-single-rule). You can't target the `HTTPProxy` itself.
 
 The WAF is powered by [Coraza](https://www.coraza.io/) and the [OWASP Core Rule Set](https://coreruleset.org/) (CRS). It inspects HTTP requests and responses for common attack patterns including SQL injection, XSS, and other OWASP Top 10 threats.
 
@@ -14,7 +14,7 @@ The WAF is powered by [Coraza](https://www.coraza.io/) and the [OWASP Core Rule 
 
 At a high level, this setup:
 
-1. Creates a `TrafficProtectionPolicy` in `Observe` mode to baseline traffic without blocking
+1. Creates or updates the load balancer's `TrafficProtectionPolicy` in `Observe` mode to baseline traffic without blocking
 2. Reviews detected violations
 3. Transitions to `Enforce` mode once the ruleset is tuned
 
@@ -36,6 +36,14 @@ Verify your proxy exists:
 datumctl get httpproxy --project $PROJECT --namespace $NAMESPACE
 ```
 
+Then check whether it already has a WAF policy. `datumctl alb create` and the cloud portal attach one with the same name as the proxy:
+
+```bash
+datumctl alb waf describe your-proxy-name --project $PROJECT
+```
+
+A `Gateway` accepts only one policy that covers all of its traffic. If you attach a second, the older one stays in effect and the newer one reports `Accepted: False` with reason `Conflicted`. The following steps use the proxy's name for the policy, so they update the one that's already there. If the `Policy` line shows a different name, use that name for `WAF_NAME`.
+
 ---
 
 ## Configuration steps
@@ -49,7 +57,7 @@ datumctl get httpproxy --project $PROJECT --namespace $NAMESPACE
   PROJECT="your-project-id"
   NAMESPACE="default"
   PROXY_NAME="your-proxy-name"
-  WAF_NAME="${PROXY_NAME}-waf"
+  WAF_NAME="$PROXY_NAME"
   ```
 
   </Tab>
@@ -59,7 +67,7 @@ datumctl get httpproxy --project $PROJECT --namespace $NAMESPACE
   $PROJECT    = "your-project-id"
   $NAMESPACE  = "default"
   $PROXY_NAME = "your-proxy-name"
-  $WAF_NAME   = "${PROXY_NAME}-waf"
+  $WAF_NAME   = $PROXY_NAME
   ```
 
   </Tab>
@@ -70,6 +78,10 @@ datumctl get httpproxy --project $PROJECT --namespace $NAMESPACE
 ### Step 2: Apply WAF in observe mode
 
 Start by attaching the WAF in `Observe` mode. Violations are logged but traffic is not blocked.
+
+<Warning>
+If the load balancer already has a policy in `Enforce` mode, this step stops it from blocking requests until you switch back in step 4. To keep blocking, set `mode: Enforce` here.
+</Warning>
 
 <Tabs>
   <Tab title="macOS / Linux">
@@ -94,7 +106,7 @@ Start by attaching the WAF in `Observe` mode. Violations are logged but traffic 
           outbound: 4
     targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
+      kind: Gateway
       name: $PROXY_NAME
   EOF
   ```
@@ -122,7 +134,7 @@ Start by attaching the WAF in `Observe` mode. Violations are logged but traffic 
           outbound: 4
     targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
+      kind: Gateway
       name: $PROXY_NAME
   "@ | datumctl apply --project $PROJECT --namespace $NAMESPACE -f -
   ```
@@ -170,7 +182,7 @@ After observing traffic and confirming no false positives, switch the mode to `E
           outbound: 4
     targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
+      kind: Gateway
       name: $PROXY_NAME
   EOF
   ```
@@ -198,7 +210,7 @@ After observing traffic and confirming no false positives, switch the mode to `E
           outbound: 4
     targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
+      kind: Gateway
       name: $PROXY_NAME
   "@ | datumctl apply --project $PROJECT --namespace $NAMESPACE -f -
   ```
@@ -257,9 +269,9 @@ Use the minimum exclusion scope needed — prefer specific `ids` over broad `tag
 
 ---
 
-### Targeting a specific rule (sectionName)
+### Target a route or a single rule
 
-By default, a `TrafficProtectionPolicy` applies to the entire `HTTPProxy`. To scope it to a single named rule, use `sectionName`:
+A policy on the `Gateway` covers all of the load balancer's traffic. When only part of the traffic needs the WAF, or needs different settings, add a policy that targets the `HTTPRoute`. To target a single rule, set `sectionName` to the `name` of that rule in the `HTTPProxy`:
 
 ```yaml
 targetRefs:
@@ -269,7 +281,21 @@ targetRefs:
   sectionName: your-rule-name
 ```
 
-`sectionName` must match the `name` field of a rule in the `HTTPProxy`. NSO creates the `HTTPRoute` with matching rule names.
+Give this policy its own name, different from the `Gateway` policy's. The most specific policy applies: a rule's policy, then the route's, then the `Gateway`'s. It replaces the broader policy for that traffic instead of adding to it, so include every setting you need.
+
+`datumctl alb` shows and changes only the policy on the `Gateway`. If a load balancer has only a route or rule policy, `datumctl alb waf describe` reports `Traffic protection: off` even though the edge applies the policy. To see every policy, run `datumctl get trafficprotectionpolicy`.
+
+### Move a policy from the route to the Gateway
+
+Earlier versions of this guide attached a policy named `your-proxy-name-waf` to the `HTTPRoute`. That policy still works, and it overrides the `Gateway`'s policy. To move to the `Gateway` without a gap in protection:
+
+1. Follow the [configuration steps](#configuration-steps) to set up the `Gateway`'s policy, with the mode and settings of your route policy.
+2. Confirm that the `Gateway`'s policy shows `Accepted` and `Programmed` as `True`.
+3. Delete the route policy:
+
+   ```bash
+   datumctl delete trafficprotectionpolicy your-proxy-name-waf --project $PROJECT --namespace $NAMESPACE
+   ```
 
 ---
 
@@ -291,6 +317,8 @@ In `Enforce` mode: expected response is `403 Forbidden`.
 ---
 
 ## Cleanup
+
+Deleting the policy turns the WAF off for the load balancer:
 
 <Tabs>
   <Tab title="macOS / Linux">
@@ -318,7 +346,10 @@ In `Enforce` mode: expected response is `403 Forbidden`.
 | Symptom | Root Cause | Resolution |
 |---------|------------|------------|
 | Policy not attaching | `targetRefs.group` incorrect | Use `gateway.networking.k8s.io` |
-| Policy not attaching | `targetRefs.kind` incorrect | Use `HTTPRoute` (not `HTTPProxy`) |
+| Policy not attaching | `targetRefs.kind` incorrect | Use `Gateway`, or `HTTPRoute` for a route or rule (not `HTTPProxy`) |
+| `Accepted: False` with reason `Conflicted` | Another policy already targets the same `Gateway`, route, or rule | Update the existing policy, or delete one of them |
+| `datumctl alb waf describe` reports `off`, but the WAF is active | The policy targets the `HTTPRoute` | [Move the policy to the Gateway](#move-a-policy-from-the-route-to-the-gateway) |
+| Changes to the `Gateway`'s policy have no effect | A policy on the route or rule overrides it | Change or delete the route or rule policy |
 | Legitimate traffic blocked | Paranoia level too high | Lower `blocking` level or add rule exclusions |
 | Known attack not blocked | Mode is `Observe` | Switch `mode` to `Enforce` |
 | Known attack not blocked | Score threshold too high | Lower `inbound` threshold |
@@ -332,7 +363,7 @@ In `Enforce` mode: expected response is `403 Forbidden`.
 - Set `detection` one level higher than `blocking` to preview the impact of stricter rules before applying them
 - Use specific rule `ids` for exclusions rather than broad `tags` — this minimizes the attack surface opened by exclusions
 - Keep `scoreThresholds.inbound` at 5 or higher initially; tuning downward after false positives are addressed
-- Apply one policy per proxy, targeting with `sectionName` when you need different rules for different routes
+- Keep one policy on each load balancer's `Gateway`, and add a policy with `sectionName` only for rules that need different settings
 
 ---
 
@@ -341,5 +372,5 @@ In `Enforce` mode: expected response is `403 Forbidden`.
 - WAF policies use `kind: TrafficProtectionPolicy` at `networking.datumapis.com/v1alpha`
 - `mode` defaults to `Observe` — always confirm before assuming enforcement is active
 - `ruleSets[].type` must be `OWASPCoreRuleSet` — it is currently the only supported ruleset type
-- `targetRefs` must use `group: gateway.networking.k8s.io` and `kind: HTTPRoute` — NSO creates an `HTTPRoute` with the same name as the `HTTPProxy`; use `sectionName` to scope to a single route rule
+- `targetRefs` must use `group: gateway.networking.k8s.io`. Use `kind: Gateway` to cover the whole load balancer, or `kind: HTTPRoute` with an optional `sectionName` for a route or a single rule. Both have the same name as the `HTTPProxy`
 - Start with paranoia level 1 blocking, level 2 detection, and OWASP default score thresholds (5/4)
