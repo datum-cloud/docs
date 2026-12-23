@@ -49,7 +49,7 @@ datumctl describe domain example-com --project your-project-id
 
 Create that record exactly as given, at your DNS provider. Then leave it — Datum picks it up on its own once it is publicly visible. There is no command to force a re-check, and no deadline, because this step waits on you rather than on Datum.
 
-Alternatively, delegate the domain to Datum's nameservers at your registrar, with a served Datum DNS zone for it, and the step completes without a record. A subdomain that you don't delegate separately inherits its parent's nameservers and doesn't verify this way. Use the record, or verify its parent domain.
+Alternatively, delegate the domain to Datum's nameservers at your registrar, with a served Datum DNS zone for it, and the step completes without a record. A subdomain that you don't delegate separately uses its parent's nameservers, so it verifies this way only when its parent is delegated to Datum. Otherwise, use the record, or verify its parent domain.
 
 Three things look like a missing record and are not:
 

@@ -47,7 +47,7 @@ datumctl get domain DOMAIN_NAME --project your-project-id -o yaml
 | HTTP token | `status.verification.httpToken` (`url`, `body`) | Serve `body` at `url`, over plain HTTP, from the domain itself. |
 | Delegation | None | Set Datum's nameservers for the domain at your registrar and keep a served [DNS zone](/domain-dns/operations#create-a-zone) for it. Needs no record. |
 
-Delegation completes on its own once the registrar publishes Datum's nameservers and the zone serves. If it hasn't, the domain's condition reason, such as `DNSZoneNameserverMismatch`, `DNSZoneNotReady`, or `DNSZoneNotFound`, says why. A subdomain that you don't delegate separately inherits its parent's nameservers and doesn't verify this way. Verify it with the DNS record or HTTP token, or verify its parent domain.
+Delegation completes on its own once the registrar publishes Datum's nameservers and the zone serves. If it hasn't, the domain's condition reason, such as `DNSZoneNameserverMismatch`, `DNSZoneNotReady`, or `DNSZoneNotFound`, says why. A subdomain that you don't delegate separately uses its parent's nameservers, so it verifies this way only when its parent is delegated to Datum. Otherwise, verify it with the DNS record or HTTP token, or verify its parent domain.
 
 For a domain you can't delegate, use the DNS record unless you can't change the domain's DNS. The HTTP token only works when the domain already serves your own content: a domain that is parked at its registrar returns the registrar's page, so the token check fails.
 
