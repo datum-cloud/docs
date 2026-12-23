@@ -625,7 +625,7 @@ datumctl telemetry logs '{authority="tile-desire-9gpyk.datumproxy.net", response
 
 To list every label you can match on, run `datumctl telemetry labels`.
 
-A `504` from the response timeout has `response_flags="UT"`, upstream timeout.
+A `504` from the response timeout has `response_flags="UT"`, upstream timeout. The `/slow` request in the earlier output hit a 15-second limit. With the default `timeouts.request`, a hung request runs for 1 hour before it gets a `504`.
 
 {/* STUB. How to read ALB request logs with datumctl alb logs and through telemetry logs. Cover fields available (status, upstream, latency, client IP), filtering by route, retention, and exporting to an external system. Link to telemetry logs docs. */}
 
@@ -733,7 +733,6 @@ If you deployed a test app to follow along, delete the policies you applied firs
 
 ```bash
 datumctl delete trafficprotectionpolicy web
-datumctl delete -f timeout.yaml
 datumctl delete -f oidc.yaml
 ```
 
