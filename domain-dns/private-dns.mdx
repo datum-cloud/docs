@@ -77,6 +77,7 @@ become available.
 - **Grant network access:** Whether a client can reach the returned address
   depends on the network, not on DNS. See
   [Traffic and connecting](/galactic-vpc/networks/traffic).
+- **Resolve for every joined device yet:** A device that joined a network with the `connect` plugin for `datumctl` resolves the network's private names only when the network has a workload attached. See [Connectors limitations and roadmap](/connectors/limitations-and-roadmap#current-limitations).
 - **Replace app health checks:** A name can resolve while the app itself is
   unavailable.
 - **Remove cached answers immediately:** Clients can keep an older answer
