@@ -111,6 +111,8 @@ For long TXT values such as DKIM keys, `--data` reads a file with `@path`, or st
 datumctl dns record create example.com selector1._domainkey TXT --data @dkim.txt
 ```
 
+A TXT value can be up to 2048 characters. A record that already holds a longer value keeps it until you change it.
+
 Two rules catch most mistakes:
 
 - **Names are relative.** Use `www`, not `www.example.com`. Use `@` for the domain itself.
@@ -121,6 +123,8 @@ For the record types Datum supports, see [Authoritative DNS](/domain-dns/dns). T
 ### Set a TTL
 
 `--ttl` takes seconds or a duration, such as `--ttl 300`, `--ttl 5m`, or `--ttl 1h30m`. A record without `--ttl` uses `Auto`, which is 5 minutes.
+
+A TTL must be between 60 seconds and 24 hours (`86400` seconds). A record that already has a TTL outside this range keeps it until you change it.
 
 ## List and inspect
 
@@ -194,7 +198,7 @@ The importer skips `DS`, `DNSKEY`, `RRSIG`, `NSEC`, and `NSEC3` records and list
 
 Before you import, review what doesn't carry over cleanly:
 
-- **TTLs.** The importer takes each TTL exactly as the file writes it, including any long TTL you lowered for the migration. Check them after the import.
+- **TTLs.** The importer takes each TTL exactly as the file writes it, including any long TTL you lowered for the migration. Datum refuses a TTL outside 60 to 86400 seconds, so adjust those in the file first. Check them after the import.
 - **Apex CNAME records.** Standard DNS doesn't allow a CNAME at the zone apex. Some providers accept one through a proprietary extension. Recreate it as an [ALIAS record](/domain-dns/dns#what-is-an-alias-record).
 - **ALIAS, ANAME, and flattened CNAME records.** Providers name these differently, and a BIND zone file can't represent them. Recreate them by hand as ALIAS records.
 - **Provider-specific record types.** Redirect records and pointers to provider-hosted services aren't DNS records. Rebuild that behavior with a service such as an [Application Load Balancer](/alb/overview).
@@ -223,7 +227,7 @@ By default, `apply` only adds and updates records. Add `--prune` to also delete 
 
 ## Records that Datum manages
 
-Datum manages some records for you: each zone's `SOA` and apex `NS` records, and the records that an [Application Load Balancer](/alb/overview) creates for its hostnames. `record apply` never changes or prunes them, and if you edit one by hand, Datum changes it back. To see them, run `datumctl dns record list example.com --managed`.
+Datum manages some records for you: each zone's `SOA` and apex `NS` records, and the records that an [Application Load Balancer](/alb/overview) creates for its hostnames. `record apply` never changes or prunes them. Datum refuses a change to a zone's `SOA` and apex `NS` records, and refuses deleting them unless you delete the zone. `NS` records that delegate a subdomain stay editable. If you edit a load balancer's record by hand, Datum changes it back. To see them, run `datumctl dns record list example.com --managed`.
 
 ## Script with datumctl dns
 
