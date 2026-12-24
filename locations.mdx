@@ -3,7 +3,7 @@ title: "Locations"
 description: "Datum's global footprint of Regions and Availability Zones, and how to check which locations are available to use in your project"
 ---
 
-Datum’s infrastructure footprint is organized into points of presence (PoPs) that are packaged into Regions and Availability Zones (AZs). For a visual overview of all PoPs, see the [Locations](https://www.datum.net/locations/) page.
+Datum’s network footprint is organized into points of presence (PoPs) that are packaged into Regions and Availability Zones (AZs). For a visual overview of all PoPs, see the [Locations](https://www.datum.net/locations/) page.
 
 Each Region represents a specific geographic and network boundary, while each AZ provides independent capacity within that Region. This structure supports predictable latency, fault isolation, and regulatory alignment.
 
@@ -69,6 +69,18 @@ Distance and policy boundaries define Regions and AZs.
 | us-east-2 | New York City |
 | us-west-1 | San Jose, California |
 | za-central-1 | Johannesburg |
+
+## Which services run where
+
+The table above is the footprint of Datum's network. Not every service runs in every Region. Today, [Compute](/compute/overview), the [Application Load Balancer (ALB)](/alb/overview), and the [Network Load Balancer (NLB)](/nlb/overview) run in three Regions:
+
+| **Region code** | **Metropolitan area** | **Compute** | **ALB** | **NLB** |
+| --- | --- | --- | --- | --- |
+| us-central-1 | Dallas | Yes | Yes | Yes |
+| us-east-1 | Ashburn | Yes | Yes | Yes |
+| us-west-1 | San Jose, California | Yes | Yes | Yes |
+
+The other 14 Regions don't run these services yet, so you can't place a workload or an ALB there. [Authoritative DNS](/domain-dns/overview) is different: Datum serves it from a global anycast network, so it isn't tied to a Region.
 
 ## Check what's available to your project
 
