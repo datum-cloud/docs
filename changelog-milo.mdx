@@ -1,0 +1,847 @@
+---
+title: "Milo changelog"
+description: "New features, changes, and fixes in Milo, newest first."
+rss: true
+noindex: true
+---
+
+<Update label="December 23, 2026" description="Platform" tags={["Improved"]}>
+  ## IP pools enforce prefix limits
+
+  The ipam [v0.9.0](https://github.com/milo-os/ipam/releases/tag/v0.9.0) release makes a pool's `minPrefixLength` and `maxPrefixLength` bound the blocks it hands out, as the API docs said. IPAM refuses a claim or child pool outside them.
+
+  The ipam [v0.10.0](https://github.com/milo-os/ipam/releases/tag/v0.10.0) release adds a `NextFit` allocation strategy that gives out the block after the last one, so a freed address goes back into use last. A `NextFit` pool must set both prefix lengths to the same value. Pools that don't set a strategy allocate as before.
+
+  Details: [ipam v0.9.0 release](https://github.com/milo-os/ipam/releases/tag/v0.9.0), [ipam v0.10.0 release](https://github.com/milo-os/ipam/releases/tag/v0.10.0)
+</Update>
+
+<Update label="December 23, 2026" description="Notifications" tags={["Fix"]}>
+  ## Opt-outs survive contact changes
+
+  In the resend-provider [v0.5.0](https://github.com/milo-os/resend-provider/releases/tag/v0.5.0) release, changing a person's name or address no longer resubscribes them to email they opted out of. Webhook events for mail Milo didn't send get a 200, so Resend stops retrying them. In milo [v0.44.0](https://github.com/milo-os/milo/releases/tag/v0.44.0), a new user gets a marketing contact only once their platform access is approved.
+
+  In resend-provider [v0.6.0](https://github.com/milo-os/resend-provider/releases/tag/v0.6.0), a change in Milo reaches Resend even when a Resend event arrives at the same moment. In [v0.6.1](https://github.com/milo-os/resend-provider/releases/tag/v0.6.1), an email to an address Resend refuses ends as failed instead of retrying forever.
+
+  Details: [resend-provider v0.5.0 release](https://github.com/milo-os/resend-provider/releases/tag/v0.5.0), [resend-provider v0.6.0 release](https://github.com/milo-os/resend-provider/releases/tag/v0.6.0), [resend-provider v0.6.1 release](https://github.com/milo-os/resend-provider/releases/tag/v0.6.1)
+</Update>
+
+<Update label="December 23, 2026" description="Platform" tags={["New"]}>
+  ## Feedback from datumctl and Patch
+
+  The feedback [v0.1.0](https://github.com/milo-os/feedback/releases/tag/v0.1.0) release adds a feedback service and a `datumctl feedback` plugin for the Datum Cloud roadmap. You can search and list posts, vote and follow, submit feedback after checking for posts that already cover it, and file a private security report. Install it with `datumctl plugin install feedback` once it's in the plugin catalog.
+
+  The feedback [v0.2.0](https://github.com/milo-os/feedback/releases/tag/v0.2.0) release emails followers a daily digest when posts they follow are picked up, released or closed, and gives Patch the same tools over MCP. The digest sends only where `portal-url` is set.
+
+  Details: [feedback v0.1.0 release](https://github.com/milo-os/feedback/releases/tag/v0.1.0), [feedback v0.2.0 release](https://github.com/milo-os/feedback/releases/tag/v0.2.0)
+</Update>
+
+<Update label="December 23, 2026" description="Billing" tags={["New"]}>
+  ## Billing builds and sends its own invoices
+
+  The billing [v0.19.0](https://github.com/milo-os/billing/releases/tag/v0.19.0) release builds, holds and sends invoices itself, with tax, credits, payments and an account ledger. Customers can estimate a month's cost from expected usage and see their services by location in `datumctl` and Patch. Staff add lines straight to invoice drafts.
+
+  - **Charges removed:** v0.19.0 removes `Charge` and `ChargeDraft`. Run an openmeter-provider build that releases their finalizer first.
+  - **Contracts removed:** billing [v0.20.0](https://github.com/milo-os/billing/releases/tag/v0.20.0) removes the contract. A customer's own pricing is an offer, and staff can preview a change of offer on the upcoming invoice. Remove the `ContractStop` gate before deploying, or billing won't start.
+  - **Providers:** stripe-provider [v0.6.0](https://github.com/milo-os/stripe-provider/releases/tag/v0.6.0) writes billing's invoices to Stripe, and openmeter-provider [v0.12.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.12.0) only meters usage.
+
+  In billing [v0.20.2](https://github.com/milo-os/billing/releases/tag/v0.20.2), the usage collector keeps usage when the gateway rejects its key, instead of discarding it.
+
+  Details: [Put tax, lines and payments on invoices, and add the account ledger](https://github.com/milo-os/billing/pull/324) (#324), [Estimate a month's cost from expected usage](https://github.com/milo-os/billing/pull/373) (#373), [billing v0.20.0 release](https://github.com/milo-os/billing/releases/tag/v0.20.0)
+</Update>
+
+<Update label="December 22, 2026" description="Platform" tags={["New"]}>
+  ## Move storage between etcd and CockroachDB
+
+  The milo [v0.44.0](https://github.com/milo-os/milo/releases/tag/v0.44.0) release moves a running Milo's storage between etcd and CockroachDB in either direction, with a `StorageMigration` and the `milo cutover` command. Reads and watches keep working. Writes get a 429 with a retry hint while objects are copied, and a failure before the switch returns writes to the source.
+
+  Servers on CockroachDB need migrations `00005` and `00006` before they start. The move does nothing until you create a `StorageMigration`, start servers with `--storage-migration` and run a cutover job.
+
+  The release also adds `WorkloadIdentityIssuer` and `WorkloadIdentityNetworkRule` as APIs only: nothing enforces the network rules yet. milo [v0.44.1](https://github.com/milo-os/milo/releases/tag/v0.44.1) adds a role for editing existing organizations.
+
+  Details: [milo v0.44.0 release](https://github.com/milo-os/milo/releases/tag/v0.44.0), [Add a role for editing existing organizations](https://github.com/milo-os/milo/pull/1143) (#1143)
+</Update>
+
+<Update label="December 21, 2026" description="Integrations" tags={["Improved"]}>
+  ## More product events in RudderStack
+
+  The rudderstack-provider [v0.4.0](https://github.com/milo-os/rudderstack-provider/releases/tag/v0.4.0) release sends a person's name on identify, plus MCP use, gateway routes and invitations. In v0.3.0, a user's email stays current after they change it.
+
+  The rudderstack-provider [v0.6.0](https://github.com/milo-os/rudderstack-provider/releases/tag/v0.6.0) release adds tracking rules for billing journey events, such as an invoice issued, paid or past due, and a card that failed or is expiring.
+
+  Details: [rudderstack-provider v0.4.0 release](https://github.com/milo-os/rudderstack-provider/releases/tag/v0.4.0), [rudderstack-provider v0.6.0 release](https://github.com/milo-os/rudderstack-provider/releases/tag/v0.6.0)
+</Update>
+
+<Update label="December 19, 2026" description="Activity and search" tags={["Fix"]}>
+  ## Audit searches leave out credentials
+
+  The activity [v0.11.1](https://github.com/milo-os/activity/releases/tag/v0.11.1) release leaves the recorded contents of credentials out of audit search results. That covers Secrets, service account tokens, account keys and token reviews. Email results show who sent an email, when and the outcome.
+
+  In activity [v0.11.2](https://github.com/milo-os/activity/releases/tag/v0.11.2), a results page ends at 4 MiB and its cursor leads to the rest. Each server runs six searches at a time, at most two per user, and a search that waits 10 seconds gets a 429 that Kubernetes clients retry. Audit and event paging no longer skips or repeats results that arrived close together.
+
+  Details: [activity v0.11.1 release](https://github.com/milo-os/activity/releases/tag/v0.11.1), [activity v0.11.2 release](https://github.com/milo-os/activity/releases/tag/v0.11.2)
+</Update>
+
+<Update label="December 17, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Sessions follow their refresh tokens
+
+  The zitadel-provider [v0.16.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.16.0) release lists every device still signed in on a refresh token, with expiry and last-used times that follow the token. In [v0.15.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.15.0), token reviews refuse a token once its sign-in session is deleted, sessions show when they expire, and unfinished sign-ins are left out.
+
+  zitadel-provider [v0.14.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.14.0) adds an opt-in filter for sessions from the last 14 days, and lets only a session's owner, or someone with delete permission, delete it. graphql-gateway [v0.10.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.10.0) adds a mutation that signs out other sessions.
+
+  Details: [zitadel-provider v0.16.0 release](https://github.com/milo-os/zitadel-provider/releases/tag/v0.16.0), [zitadel-provider v0.15.0 release](https://github.com/milo-os/zitadel-provider/releases/tag/v0.15.0), [zitadel-provider v0.14.0 release](https://github.com/milo-os/zitadel-provider/releases/tag/v0.14.0)
+</Update>
+
+<Update label="December 16, 2026" description="Notifications" tags={["New"]}>
+  ## Resend-hosted email templates
+
+  The milo [v0.43.0](https://github.com/milo-os/milo/releases/tag/v0.43.0) release lets an `EmailTemplate` set `providerTemplateRef` to a template Resend hosts, by ID or alias, instead of inline HTML and text. The resend-provider [v0.4.0](https://github.com/milo-os/resend-provider/releases/tag/v0.4.0) release sends those emails as the hosted template. It HTML-escapes every variable and refuses an unsafe `url` variable.
+
+  In resend-provider [v0.4.1](https://github.com/milo-os/resend-provider/releases/tag/v0.4.1), an email sent through a hosted template records its rendered subject and body, as other emails do.
+
+  Details: [milo v0.43.0 release](https://github.com/milo-os/milo/releases/tag/v0.43.0), [resend-provider v0.4.0 release](https://github.com/milo-os/resend-provider/releases/tag/v0.4.0), [resend-provider v0.4.1 release](https://github.com/milo-os/resend-provider/releases/tag/v0.4.1)
+</Update>
+
+<Update label="December 15, 2026" description="Identity and access" tags={["New"]}>
+  ## Records of accepted terms
+
+  The milo [v0.43.0](https://github.com/milo-os/milo/releases/tag/v0.43.0) release adds an `agreements.miloapis.com` API. `Document`, `DocumentRevision` and `DocumentAcceptance` record frozen revisions of legal documents and who accepted each one. Behind the `Agreements` feature gate, users and organizations carry a `TermsAccepted` condition for the current revision of each document.
+
+  The release also cuts CockroachDB work per write and balances watch feeds across nodes.
+
+  Details: [milo v0.43.0 release](https://github.com/milo-os/milo/releases/tag/v0.43.0)
+</Update>
+
+<Update label="December 14, 2026" description="Platform" tags={["New"]}>
+  ## Services issue certificates for their users
+
+  The certificates [v0.3.0](https://github.com/milo-os/certificates/releases/tag/v0.3.0) release lets an operator name the service identities that may reserve and issue certificates in a project on behalf of its users. DNS-01 delegation lookups are cached and time-bounded, so a slow nameserver no longer stalls issuance.
+
+  In certificates [v0.2.0](https://github.com/milo-os/certificates/releases/tag/v0.2.0), DNS-01 issuance starts as soon as the challenge record is published, and operators can keep a project's certificate keys in a namespace of their own.
+
+  Details: [certificates v0.3.0 release](https://github.com/milo-os/certificates/releases/tag/v0.3.0), [certificates v0.2.0 release](https://github.com/milo-os/certificates/releases/tag/v0.2.0)
+</Update>
+
+<Update label="December 11, 2026" description="Billing" tags={["New"]}>
+  ## Prices, invoices and a public price list
+
+  The billing [v0.15.0](https://github.com/milo-os/billing/releases/tag/v0.15.0) release adds `account`, `prices`, `credits`, `invoices` and `payment-methods` commands to the `datumctl billing` plugin, plus a milo-billing Claude Code plugin. Usage spend is reported after the offer's discounts, with the amount before discounts shown too.
+
+  The billing [v0.17.0](https://github.com/milo-os/billing/releases/tag/v0.17.0) release adds a public `PriceList` that fills itself from the default offer, and payment methods that collect the card on a page the provider hosts. billing [v0.18.0](https://github.com/milo-os/billing/releases/tag/v0.18.0) shows public prices and standard rates in `datumctl` and Patch.
+
+  Details: [billing v0.15.0 release](https://github.com/milo-os/billing/releases/tag/v0.15.0), [billing v0.17.0 release](https://github.com/milo-os/billing/releases/tag/v0.17.0), [Show public prices and standard rates in datumctl and Patch](https://github.com/milo-os/billing/pull/347) (#347)
+</Update>
+
+<Update label="December 11, 2026" description="Activity and search" tags={["New"]}>
+  ## Who changed what, and how
+
+  The activity [v0.12.0](https://github.com/milo-os/activity/releases/tag/v0.12.0) release records the display name and avatar of the person who made a change, and the interface they used: console, CLI, MCP, API, controller, Terraform or unknown. Portal requests are labeled as the console. For updates and patches, each activity carries a before and after table of what changed.
+
+  Details: [activity v0.12.0 release](https://github.com/milo-os/activity/releases/tag/v0.12.0)
+</Update>
+
+<Update label="December 4, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Fraud review and suspension at the API
+
+  The zitadel-provider [v0.13.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.13.0) release makes fraud review and project suspension take effect at the API. Token reviews report each user's platform access, and a suspended project's service accounts are deactivated, so their tokens stop working. Sessions carry the sign-up reCAPTCHA score.
+
+  - **Risk signals:** fraud [v0.3.11](https://github.com/milo-os/fraud/releases/tag/v0.3.11) can raise a score on MaxMind signals such as anonymous IPs and VPNs, and adds a `recaptcha` provider. Both stay off until a `FraudProvider` configures them.
+  - **Staff notifications:** fraud [v0.3.10](https://github.com/milo-os/fraud/releases/tag/v0.3.10) tells staff when a check holds a new user for review or rejects them. It needs a support email and a Slack webhook to turn on.
+  - **Live sessions:** zitadel-provider v0.13.0 adds an opt-in `status.active=true` session filter, and session lists page past 100.
+
+  Details: [zitadel-provider v0.13.0 release](https://github.com/milo-os/zitadel-provider/releases/tag/v0.13.0), [fraud v0.3.11 release](https://github.com/milo-os/fraud/releases/tag/v0.3.11), [fraud v0.3.10 release](https://github.com/milo-os/fraud/releases/tag/v0.3.10)
+</Update>
+
+<Update label="December 3, 2026" description="Platform" tags={["Improved"]}>
+  ## Patch calls services as the person asking
+
+  The activity [v0.11.0](https://github.com/milo-os/activity/releases/tag/v0.11.0) and billing [v0.15.0](https://github.com/milo-os/billing/releases/tag/v0.15.0) releases serve their MCP tools over HTTPS, so Patch can call them as the person asking. Both need `--tls-cert-file` and `--tls-key-file` set together. Billing's tools for Patch add `list_prices` and cover contracts, prices, discounts and credits.
+
+  The service-catalog [v0.18.0](https://github.com/milo-os/service-catalog/releases/tag/v0.18.0) release lets the platform owner publish an assistant agent to every project, without an entitlement per project. Roll out this release before you add `capabilities:` to the operator config, because an older binary exits on startup when it sees that key.
+
+  Details: [activity v0.11.0 release](https://github.com/milo-os/activity/releases/tag/v0.11.0), [billing v0.15.0 release](https://github.com/milo-os/billing/releases/tag/v0.15.0), [service-catalog v0.18.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.18.0)
+</Update>
+
+<Update label="December 1, 2026" description="Billing" tags={["Improved"]}>
+  ## Public IPv4 metering and usage invoice fixes
+
+  The ipam [v0.8.0](https://github.com/milo-os/ipam/releases/tag/v0.8.0) release meters public IPv4 addresses by the hour: a usage emitter sends one event per bound address every 5 minutes. Only the staging catalog prices the meter, at $0.005 per address-hour, and production's catalog gets no price from this release. IPAM's quotas also show a display name and description.
+
+  The stripe-provider [v0.4.2](https://github.com/milo-os/stripe-provider/releases/tag/v0.4.2) release gets usage invoices into Stripe. It rounds quantities and unit prices to Stripe's 12 decimal places and stops counting discounts twice. openmeter-provider [v0.8.1](https://github.com/milo-os/openmeter-provider/releases/tag/v0.8.1) shows usage quantities to 3 decimal places.
+
+  Details: [ipam v0.8.0 release](https://github.com/milo-os/ipam/releases/tag/v0.8.0), [stripe-provider v0.4.2 release](https://github.com/milo-os/stripe-provider/releases/tag/v0.4.2), [openmeter-provider v0.8.1 release](https://github.com/milo-os/openmeter-provider/releases/tag/v0.8.1)
+</Update>
+
+<Update label="November 30, 2026" description="Billing" tags={["New"]}>
+  ## Staff charges and numbered invoices
+
+  The billing [v0.12.0](https://github.com/milo-os/billing/releases/tag/v0.12.0) release adds a `Charge` resource, so staff can add a one-off or service-period charge to an account's invoice. Each invoice carries the number on its document, such as `DATUM-0042`.
+
+  - **Drafts and groups:** billing [v0.13.0](https://github.com/milo-os/billing/releases/tag/v0.13.0) adds `ChargeDraft` for charges staff can preview before sending, and puts charges that share an invoice group on one invoice.
+  - **Invoice day:** billing [v0.11.0](https://github.com/milo-os/billing/releases/tag/v0.11.0) lets a contract bill on the account's invoice day, prorating the first month, and lets a pricing say how it's taxed.
+  - **Stripe invoices:** stripe-provider [v0.3.0](https://github.com/milo-os/stripe-provider/releases/tag/v0.3.0) writes real invoices to Stripe, taxing each line by its own tax code. [v0.4.0](https://github.com/milo-os/stripe-provider/releases/tag/v0.4.0) can number invoices by customer, such as `1042-0003`.
+  - **Contract stops:** openmeter-provider [v0.8.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.8.0) stops a contract at the end of its term and moves the account onto another offer.
+
+  billing v0.12.0 also accepts a billing account binding only for a project in its own organization.
+
+  Details: [billing v0.12.0 release](https://github.com/milo-os/billing/releases/tag/v0.12.0), [billing v0.13.0 release](https://github.com/milo-os/billing/releases/tag/v0.13.0), [stripe-provider v0.3.0 release](https://github.com/milo-os/stripe-provider/releases/tag/v0.3.0)
+</Update>
+
+<Update label="November 28, 2026" description="Activity and search" tags={["Improved"]}>
+  ## Search in each user's own context
+
+  The search [v0.8.13](https://github.com/milo-os/search/releases/tag/v0.8.13) release serves search queries in each user's own context, and refuses a query whose tenant context is incomplete or unsupported. A `ResourceIndexPolicy` gains `visibility`: `Tenant`, the default, or `AllContexts`, which makes an index searchable from every context.
+
+  In search [v0.8.14](https://github.com/milo-os/search/releases/tag/v0.8.14), results stay at each resource's current state.
+
+  Details: [search v0.8.13 release](https://github.com/milo-os/search/releases/tag/v0.8.13), [search v0.8.14 release](https://github.com/milo-os/search/releases/tag/v0.8.14)
+</Update>
+
+<Update label="November 27, 2026" description="Platform" tags={["New"]}>
+  ## CockroachDB storage and an onboarding gate
+
+  The milo [v0.41.0](https://github.com/milo-os/milo/releases/tag/v0.41.0) release can run the API server on CockroachDB with `--storage-engine=cockroachdb`, and `milo storage migrate` applies the schema. etcd stays the default. Behind the `OrganizationOnboardingGate` feature gate, a new project is refused until its organization finishes onboarding.
+
+  milo [v0.39.0](https://github.com/milo-os/milo/releases/tag/v0.39.0) frees a project's watch cache after 15 minutes with no request or open watch. With `--shutdown-watch-termination-grace-period` set, milo [v0.42.0](https://github.com/milo-os/milo/releases/tag/v0.42.0) ends watches gradually when the API server shuts down, instead of all at once.
+
+  Details: [milo v0.41.0 release](https://github.com/milo-os/milo/releases/tag/v0.41.0), [milo v0.39.0 release](https://github.com/milo-os/milo/releases/tag/v0.39.0), [milo v0.42.0 release](https://github.com/milo-os/milo/releases/tag/v0.42.0)
+</Update>
+
+<Update label="November 27, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Members join through invitations only
+
+  In the milo [v0.39.0](https://github.com/milo-os/milo/releases/tag/v0.39.0) release, organization admins can no longer add a user directly or create an invitation that is already accepted. Members join by accepting an invitation.
+
+  - **Customer-facing roles:** in milo [v0.42.0](https://github.com/milo-os/milo/releases/tag/v0.42.0), organization admins can assign only customer-facing roles, in invitations, membership updates and email domain joining.
+  - **Subjects in the organization:** milo v0.37.2 requires a policy binding's group and user subjects to resolve inside its organization.
+  - **Certificate UIDs:** milo [v0.38.0](https://github.com/milo-os/milo/releases/tag/v0.38.0) honors a client certificate's UID only for a service account that opts in, in its own project.
+
+  milo v0.42.0 also marks every service account in a suspended project with a `Suspended` condition.
+
+  Details: [milo v0.39.0 release](https://github.com/milo-os/milo/releases/tag/v0.39.0), [milo v0.42.0 release](https://github.com/milo-os/milo/releases/tag/v0.42.0), [milo v0.37.2 release](https://github.com/milo-os/milo/releases/tag/v0.37.2)
+</Update>
+
+<Update label="November 26, 2026" description="Platform" tags={["Improved"]}>
+  ## Claim a specific IP address
+
+  The ipam [v0.6.0](https://github.com/milo-os/ipam/releases/tag/v0.6.0) release lets a claim name the address or range it wants in `spec.address`. Milo binds it or refuses with a reason such as `AddressInUse` or `AddressReserved`, describing the holder only when it belongs to the requesting project. A retained address gets a lease and is given back when the lease runs out.
+
+  In ipam [v0.7.0](https://github.com/milo-os/ipam/releases/tag/v0.7.0), claims and child pools created by server-side apply, as Flux deploys them, get their address. `datumctl ipam allocation list --no-lease` lists retained addresses no lease will release.
+
+  Details: [ipam v0.6.0 release](https://github.com/milo-os/ipam/releases/tag/v0.6.0), [ipam v0.7.0 release](https://github.com/milo-os/ipam/releases/tag/v0.7.0)
+</Update>
+
+<Update label="November 24, 2026" description="Integrations" tags={["New"]}>
+  ## RudderStack provider for product events
+
+  The rudderstack-provider [v0.1.0](https://github.com/milo-os/rudderstack-provider/releases/tag/v0.1.0) release forwards audit events to RudderStack through `TrackingRule` policies. A rule can fire at most once per day, events are attributed to their organization, and group calls carry the organization. It tracks DNS zones, record sets, tunnels, network load balancers, service accounts and their keys.
+
+  Details: [TrackingRule policies forwarding audit events](https://github.com/milo-os/rudderstack-provider/pull/4) (#4), [Once-per-day limit, organization resolution and group calls](https://github.com/milo-os/rudderstack-provider/pull/5) (#5), [Track service accounts, their keys and DNS record sets](https://github.com/milo-os/rudderstack-provider/pull/20) (#20)
+</Update>
+
+<Update label="November 18, 2026" description="Activity and search" tags={["New"]}>
+  ## Test activity policies before deploying
+
+  The activity [v0.10.0](https://github.com/milo-os/activity/releases/tag/v0.10.0) release adds the `activitytool` CLI. `activitytool check` validates activity policies from files, folders or kustomizations, including every CEL `match` and `summary` expression. `activitytool test` runs declarative `*.test.yaml` cases and checks the matched rule, summary, links and actor.
+
+  `--fail-on-untested` and `--fail-on-untested-rules` fail a run when a policy or rule has no test. The tool ships as the `ghcr.io/milo-os/activitytool` image for use in CI.
+
+  Details: [activity v0.10.0 release](https://github.com/milo-os/activity/releases/tag/v0.10.0)
+</Update>
+
+<Update label="November 13, 2026" description="Billing" tags={["New"]}>
+  ## Contracts and contract fees
+
+  The billing [v0.7.0](https://github.com/milo-os/billing/releases/tag/v0.7.0) release adds contract start dates and invoice requests, and an offer can grant credit at sign-up. billing v0.7.1 puts credit grants behind the `CreditGrants` feature gate.
+
+  - **Existing accounts:** billing v0.7.3 moves existing accounts onto contracts and applies amendments from the next billing date. It emails people about payment terms applications.
+  - **Projects and contracts:** billing v0.8.0 binds every project to its organization's billing account, and v0.8.1 publishes an account's contract for its customer.
+  - **Fee schedules:** billing [v0.9.0](https://github.com/milo-os/billing/releases/tag/v0.9.0) bills contract fees in advance or in arrears, monthly, quarterly or annually, for a set number of periods. openmeter-provider [v0.5.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.5.0) bills them.
+
+  Details: [Add contract start dates and invoice requests](https://github.com/milo-os/billing/pull/191) (#191), [Move existing accounts onto contracts and amend them from the next billing date](https://github.com/milo-os/billing/pull/205) (#205), [Bind every project to its organization's billing account](https://github.com/milo-os/billing/pull/209) (#209)
+</Update>
+
+<Update label="November 11, 2026" description="Platform" tags={["Fix"]}>
+  ## Fewer failed creates under quota
+
+  The milo [v0.36.26](https://github.com/milo-os/milo/releases/tag/v0.36.26) release has each create that waits for quota watch its own claim, so a grant made while no per-project watch was running still reaches it. A denied claim is kept for 60 seconds, and a retry replaces it instead of failing with a conflict.
+
+  - **Restarts:** in milo [v0.36.27](https://github.com/milo-os/milo/releases/tag/v0.36.27), a starting API server waits for its quota claim caches before taking traffic, and a new controller manager leader decides waiting claims first.
+  - **Claims:** milo v0.36.24 refuses a claim that requests one resource type twice, and v0.36.22 charges quota only when a condition holds.
+  - **Public IPv4:** ipam v0.5.6 limits public IPv4 claims per project and charges only those claims to the limit.
+
+  Details: [Wait for each quota claim on its own watch](https://github.com/milo-os/milo/pull/1002) (#1002), [Hold a starting API server until its claim caches serve](https://github.com/milo-os/milo/pull/1004) (#1004), [Limit public IPv4 claims per project](https://github.com/milo-os/ipam/pull/158) (#158)
+</Update>
+
+<Update label="November 10, 2026" description="Identity and access" tags={["New"]}>
+  ## Join an organization by email domain
+
+  The milo [v0.36.25](https://github.com/milo-os/milo/releases/tag/v0.36.25) release lets an organization offer membership to people with an email address at its domain. It also emails the organization's owners when someone accepts an invitation.
+
+  In milo [v0.36.26](https://github.com/milo-os/milo/releases/tag/v0.36.26), an organization can't offer domain joining for a public email provider such as gmail.com.
+
+  Details: [Let organizations offer membership by email domain](https://github.com/milo-os/milo/pull/985) (#985), [Email organization owners when an invitation is accepted](https://github.com/milo-os/milo/pull/980) (#980), [Block public email providers from email domain joining](https://github.com/milo-os/milo/pull/1001) (#1001)
+</Update>
+
+<Update label="November 7, 2026" description="Activity and search" tags={["Improved"]}>
+  ## Account events in user activity
+
+  The activity [v0.9.0](https://github.com/milo-os/activity/releases/tag/v0.9.0) release adds platform events about a user's own account, such as sign-up and passkey changes, to that user's activity feed. milo [v0.36.25](https://github.com/milo-os/milo/releases/tag/v0.36.25) and zitadel-provider v0.12.8 record sign-up, passkey and name changes against the user. billing v0.7.4 records invoice and payment activity on the timeline.
+
+  activity v0.9.0 also stops shadowing core OpenAPI documents, so `kubectl explain` works for core kinds through Milo. activity v0.8.8 ships a Claude Code plugin.
+
+  Details: [activity v0.9.0 release](https://github.com/milo-os/activity/releases/tag/v0.9.0), [Record signup, passkey and name changes in the User activity policy](https://github.com/milo-os/milo/pull/998) (#998), [Record invoice and payment activity on the timeline](https://github.com/milo-os/billing/pull/214) (#214)
+</Update>
+
+<Update label="October 30, 2026" description="Integrations" tags={["New"]}>
+  ## OpenMeter billing provider
+
+  The openmeter-provider [v0.1.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.1.0) release syncs meter definitions, billing accounts, customers and invoices to OpenMeter, and ingests usage from Milo. In [v0.2.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.2.0), offer discounts apply to plan rate cards and spend.
+
+  The openmeter-provider [v0.3.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.3.0) release invoices accounts with no card through their published Stripe customer, and bills new subscriptions on the 1st.
+
+  Details: [BillingAccountReconciler customer, invoice, Stripe and billing-profile sync](https://github.com/milo-os/openmeter-provider/pull/5) (#5), [Support offer discounts in plan rate cards and spend calculation](https://github.com/milo-os/openmeter-provider/pull/61) (#61), [Invoice accounts with no card through their published Stripe customer](https://github.com/milo-os/openmeter-provider/pull/63) (#63)
+</Update>
+
+<Update label="October 29, 2026" description="Platform" tags={["Fix"]}>
+  ## Deleting a project removes all of it
+
+  The milo [v0.36.12](https://github.com/milo-os/milo/releases/tag/v0.36.12) release deletes a project's project-level objects with the project, and purges only the kinds a project stores, failing closed. milo [v0.36.20](https://github.com/milo-os/milo/releases/tag/v0.36.20) keeps a project's storage only while its project exists. openfga-provider v0.7.14 removes every authorization tuple that names a deleted project or organization.
+
+  milo v0.36.8 warns when a project stays in deletion for more than an hour, and returns 404 for project, organization and user subresources it doesn't serve. The v0.36.10 changes were rolled back in v0.36.11 and shipped again in v0.36.12.
+
+  Details: [Delete a project's project-level objects when the project is deleted](https://github.com/milo-os/milo/pull/907) (#907), [Purge only the kinds a project stores, and fail closed](https://github.com/milo-os/milo/pull/911) (#911), [Remove every tuple that names a deleted Project or Organization](https://github.com/milo-os/openfga-provider/pull/150) (#150)
+</Update>
+
+<Update label="October 28, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Service account client IDs and tighter bindings
+
+  The milo [v0.36.2](https://github.com/milo-os/milo/releases/tag/v0.36.2) release exposes each service account's client ID, and zitadel-provider [v0.12.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.12.0) publishes it. milo v0.36.2 also stops organization admins from pointing a membership at another organization.
+
+  milo v0.35.1 restricts policy bindings made in an organization context, and milo [v0.36.17](https://github.com/milo-os/milo/releases/tag/v0.36.17) flags a user whose name contains an email address for review.
+
+  Details: [Expose service account client ID](https://github.com/milo-os/milo/pull/831) (#831), [Prevent org admins from repointing organization memberships across organizations](https://github.com/milo-os/milo/pull/826) (#826), [Flag users whose name contains an email for review](https://github.com/milo-os/milo/pull/910) (#910)
+</Update>
+
+<Update label="October 28, 2026" description="Billing" tags={["New"]}>
+  ## Payment terms, discounts and credits
+
+  The billing [v0.5.2](https://github.com/milo-os/billing/releases/tag/v0.5.2) release lets customers apply for payment terms, after billing v0.3.10 let staff grant invoice terms. milo [v0.36.3](https://github.com/milo-os/milo/releases/tag/v0.36.3) lets an organization on payment terms finish onboarding.
+
+  - **Discounts:** billing [v0.5.6](https://github.com/milo-os/billing/releases/tag/v0.5.6) supports percentage discounts on every charge type, and lets service pricing choose the meter it prices.
+  - **Credits:** billing [v0.6.0](https://github.com/milo-os/billing/releases/tag/v0.6.0) adds a `CreditGrant` API with balance discovery.
+  - **Invoices:** stripe-provider [v0.1.14](https://github.com/milo-os/stripe-provider/releases/tag/v0.1.14) prints the payment terms' PO number and agreement on invoices.
+
+  billing v0.5.2 also gives Datum's assistant billing tools over MCP.
+
+  Details: [Let customers apply for payment terms](https://github.com/milo-os/billing/pull/131) (#131), [Support percentage discounts across all charge types](https://github.com/milo-os/billing/pull/155) (#155), [Implement CreditGrant API, webhooks, and balance discovery](https://github.com/milo-os/billing/pull/178) (#178)
+</Update>
+
+<Update label="October 26, 2026" description="Notifications" tags={["Fix"]}>
+  ## Email sends retry safely
+
+  The resend-provider [v0.3.7](https://github.com/milo-os/resend-provider/releases/tag/v0.3.7) release sends each email's UID as Resend's idempotency key, so a retry doesn't send it twice. Email addresses are redacted from all log output. In v0.3.2, a late webhook event no longer moves delivery status backward.
+
+  The loops-provider [v0.1.10](https://github.com/milo-os/loops-provider/releases/tag/v0.1.10) release acts on every Loops event once and in order. In v0.1.9, a contact upsert never marks the contact subscribed.
+
+  Details: [resend-provider v0.3.7 release](https://github.com/milo-os/resend-provider/releases/tag/v0.3.7), [Keep late webhook events from moving delivery status backward](https://github.com/milo-os/resend-provider/pull/45) (#45), [Act on every Loops event once and in order](https://github.com/milo-os/loops-provider/pull/28) (#28)
+</Update>
+
+<Update label="October 25, 2026" description="Platform" tags={["Improved"]}>
+  ## Patch asks before it runs commands
+
+  The assistant [v0.0.6](https://github.com/milo-os/assistant/releases/tag/v0.0.6) release runs a command on a compute instance only after the user approves it, once, and runs exactly the approved command without replanning. It tells a failed setup apart from a command's exit and shows normal exit codes.
+
+  In the assistant [v0.0.7](https://github.com/milo-os/assistant/releases/tag/v0.0.7) release, Patch can ask with buttons, and you can approve a plan from a card on the home page.
+
+  Details: [Gate compute exec on explicit one-time user approval](https://github.com/milo-os/assistant/pull/119) (#119), [Dispatch exact approved instance exec without replanning](https://github.com/milo-os/assistant/pull/120) (#120), [Ask with buttons and approve plans from a card on the home page](https://github.com/milo-os/assistant/pull/124) (#124)
+</Update>
+
+<Update label="October 23, 2026" description="Platform" tags={["Improved"]}>
+  ## Faster, more reliable service activation
+
+  The service-catalog [v0.15.0](https://github.com/milo-os/service-catalog/releases/tag/v0.15.0) release runs setup steps in parallel and reacts to changes as they happen, instead of waiting on timers. After a rollout, new activations get their first status in seconds instead of minutes. A brief install failure no longer stalls setup for five minutes, and setup doesn't show customers internal errors.
+
+  The service-catalog [v0.14.0](https://github.com/milo-os/service-catalog/releases/tag/v0.14.0) release lets an authorized provider activate a service for a consumer. In v0.14.4, consumers see how access was granted, along with any approval message.
+
+  Details: [service-catalog v0.15.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.15.0), [Enable authorized provider-led service activation](https://github.com/milo-os/service-catalog/pull/118) (#118), [Show consumers how service access was granted and relay approval messages](https://github.com/milo-os/service-catalog/pull/125) (#125)
+</Update>
+
+<Update label="October 22, 2026" description="Activity and search" tags={["Improved"]}>
+  ## Federated events and scoped searches
+
+  The activity [v0.8.0](https://github.com/milo-os/activity/releases/tag/v0.8.0) release adds federated events, which carry events between control planes with their source, resource and origin. In activity v0.8.2 you can filter activities by related resource and source.
+
+  - **Project searches:** search v0.8.3 lets project members run resource searches, and activity [v0.8.3](https://github.com/milo-os/activity/releases/tag/v0.8.3) keeps a project's audit log search out of other projects' data.
+  - **No lost results:** in search [v0.8.4](https://github.com/milo-os/search/releases/tag/v0.8.4), a stale delete no longer removes a new resource from search.
+  - **Logs plugin:** telemetry [v0.5.0](https://github.com/milo-os/telemetry/releases/tag/v0.5.0) adds a `datumctl telemetry` plugin with a shared logs client.
+
+  Details: [Federated events transport](https://github.com/milo-os/activity/pull/250) (#250), [Filter activities by related resource and source](https://github.com/milo-os/activity/pull/267) (#267), [Let project members run resource searches](https://github.com/milo-os/search/pull/121) (#121)
+</Update>
+
+<Update label="October 21, 2026" description="Billing" tags={["New"]}>
+  ## Usage queries and the billing plugin
+
+  The billing [v0.4.0](https://github.com/milo-os/billing/releases/tag/v0.4.0) release adds a `UsageQuery` API for reading metered usage. In v0.4.1 it returns spend too, and in v0.4.2 it converts usage into the pricing unit.
+
+  The billing [v0.5.0](https://github.com/milo-os/billing/releases/tag/v0.5.0) release adds a `datumctl` plugin for usage, which [v0.5.1](https://github.com/milo-os/billing/releases/tag/v0.5.1) renames `billing`, with `usage` as a subcommand. In v0.5.0, a customer's first card also becomes their default payment method.
+
+  Details: [Add the UsageQuery API for reading metered usage](https://github.com/milo-os/billing/pull/117) (#117), [Return usage spend from UsageQuery](https://github.com/milo-os/billing/pull/122) (#122), [Make the datumctl plugin billing, with usage as a subcommand](https://github.com/milo-os/billing/pull/129) (#129)
+</Update>
+
+<Update label="October 6, 2026" description="Platform" tags={["New"]}>
+  ## TLS certificates
+
+  The certificates [v0.1.0](https://github.com/milo-os/certificates/releases/tag/v0.1.0) release adds a `TLSCertificate` API. Certificates are issued through cert-manager, and DNS-01 challenges work by delegation. Key material stays on the service side, and certificates of deleted projects are removed.
+
+  The certificates [v0.1.1](https://github.com/milo-os/certificates/releases/tag/v0.1.1) release accepts domains under country TLDs such as `.np` and `.ck`.
+
+  Details: [Add TLSCertificate API](https://github.com/milo-os/certificates/pull/1) (#1), [Issue DNS-01 certificates via delegation](https://github.com/milo-os/certificates/pull/5) (#5), [Keep certificate key material service-side](https://github.com/milo-os/certificates/pull/34) (#34)
+</Update>
+
+<Update label="October 3, 2026" description="Platform" tags={["New"]}>
+  ## Vendor registry and subprocessor list
+
+  The compliance [v0.1.0](https://github.com/milo-os/compliance/releases/tag/v0.1.0) release keeps a registry of third-party vendors, with each vendor's legal entity, data processing agreement and the personal data it handles. Marking a vendor's profile Active publishes a public subprocessor entry, and returning it to Draft takes the entry down.
+
+  The ramp-provider [v0.1.0](https://github.com/milo-os/ramp-provider/releases/tag/v0.1.0) release drafts a vendor record for each active vendor Ramp pays. It never overwrites a record that has been promoted to Active.
+
+  Details: [compliance v0.1.0 release](https://github.com/milo-os/compliance/releases/tag/v0.1.0), [ramp-provider v0.1.0 release](https://github.com/milo-os/ramp-provider/releases/tag/v0.1.0)
+</Update>
+
+<Update label="October 3, 2026" description="Platform" tags={["Improved"]}>
+  ## Controller manager stays up through drains
+
+  The milo [v0.36.0](https://github.com/milo-os/milo/releases/tag/v0.36.0) release runs the controller manager as two replicas, placed on different nodes and zones where possible, with its own disruption budget. A node drain takes down one replica at a time, and admission webhooks serve on every replica.
+
+  - **No stalled writes:** in milo [v0.34.0](https://github.com/milo-os/milo/releases/tag/v0.34.0), one slow namespace bootstrap no longer stalls every project's writes.
+  - **Protected status:** milo v0.35.2 and the service releases of October 2 keep resource status under system control, so customers can't change it.
+  - **Leases under load:** the service and provider releases of October 3 renew their leader lease on a dedicated connection, so a busy API server no longer costs them leadership.
+
+  Details: [milo v0.36.0 release](https://github.com/milo-os/milo/releases/tag/v0.36.0), [Protect Milo resource statuses from customer updates](https://github.com/milo-os/milo/pull/825) (#825), [Keep the leader lease renewing under API load](https://github.com/milo-os/billing/pull/115) (#115)
+</Update>
+
+<Update label="September 30, 2026" description="Identity and access" tags={["New"]}>
+  ## Email verification and passkey recovery
+
+  The milo [v0.32.6](https://github.com/milo-os/milo/releases/tag/v0.32.6) release gates access on a verified email address, and milo [v0.33.0](https://github.com/milo-os/milo/releases/tag/v0.33.0) records verification on the user's status. Waitlist mail waits until the address is verified.
+
+  - **Passkey recovery:** milo v0.33.0 adds a `PasskeyRegistrationLink`, and the zitadel-provider [v0.11.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.11.0) release creates the link and serves email recovery.
+  - **Sign-up mail:** zitadel-provider [v0.10.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.10.0) sends sign-up verification through Milo email templates, emails a user when a passkey is removed, and cleans up abandoned accounts.
+  - **Invitations:** milo [v0.33.3](https://github.com/milo-os/milo/releases/tag/v0.33.3) stops an expired invitation from silently blocking a new one.
+
+  Details: [Email verification gate + idempotent User admission](https://github.com/milo-os/milo/pull/756) (#756), [EmailVerification status field, PasskeyRegistrationLink type, and recovery-link roles](https://github.com/milo-os/milo/pull/782) (#782), [Prevent expired invitations from silently failing and blocking future re-invites](https://github.com/milo-os/milo/pull/805) (#805)
+</Update>
+
+<Update label="September 29, 2026" description="Platform" tags={["Improved"]}>
+  ## Patch reads project capabilities
+
+  The assistant [v0.0.3](https://github.com/milo-os/assistant/releases/tag/v0.0.3) release lets Patch read what a project is entitled to from that project's control plane, instead of a file that gives every project everything. The service-catalog [v0.11.0](https://github.com/milo-os/service-catalog/releases/tag/v0.11.0) release publishes assistant capabilities into entitled projects. Turning on the control-plane capability source is a separate deployment step.
+
+  You can now archive and delete conversations from the CLI and the portal. A new streaming chat endpoint sends heartbeats so idle proxies don't cut long turns, and tool and skill names no longer appear in answers.
+
+  Details: [assistant v0.0.3 release](https://github.com/milo-os/assistant/releases/tag/v0.0.3), [service-catalog v0.11.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.11.0)
+</Update>
+
+<Update label="September 24, 2026" description="Platform" tags={["Improved"]}>
+  ## Service catalog status and access requests
+
+  The service-catalog [v0.7.0](https://github.com/milo-os/service-catalog/releases/tag/v0.7.0) release lets a provider declare the status of a resource it installs in consumer projects. If a controller in the project already manages that status, the conflict is recorded instead of overwritten. Locations reach up to five projects at once instead of one.
+
+  - **Catalog for signed-in users:** service-catalog [v0.8.0](https://github.com/milo-os/service-catalog/releases/tag/v0.8.0) adds an opt-in component that lets every signed-in user read published services.
+  - **Requests in the feed:** service-catalog [v0.9.0](https://github.com/milo-os/service-catalog/releases/tag/v0.9.0) shows a request for a service in the project's activity feed, such as "alice@example.com requested access to compute".
+  - **Fewer writes:** entitlement controllers write only when something changed.
+
+  Details: [service-catalog v0.7.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.7.0), [service-catalog v0.8.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.8.0), [service-catalog v0.9.0 release](https://github.com/milo-os/service-catalog/releases/tag/v0.9.0)
+</Update>
+
+<Update label="September 12, 2026" description="Platform" tags={["New"]}>
+  ## Patch, the assistant service
+
+  The assistant [v0.0.1](https://github.com/milo-os/assistant/releases/tag/v0.0.1) release is the first tagged release of Patch. It holds conversations over A2A with durable history and project memory, through an API registered with Milo. Every project gets base tools to list and read its resources, explain a kind's fields and find where a service is offered.
+
+  Changes go through validate, plan and apply. Apply refuses a manifest that differs from the one the plan returned.
+
+  The assistant [v0.0.2](https://github.com/milo-os/assistant/releases/tag/v0.0.2) release ships Patch as a `datumctl` plugin for Linux, macOS and Windows. It also fixes answers cut off after about ten seconds.
+
+  Details: [assistant v0.0.1 release](https://github.com/milo-os/assistant/releases/tag/v0.0.1), [assistant v0.0.2 release](https://github.com/milo-os/assistant/releases/tag/v0.0.2)
+</Update>
+
+<Update label="September 11, 2026" description="Platform" tags={["Improved"]}>
+  ## Suspended projects move to deletion
+
+  The milo [v0.32.6](https://github.com/milo-os/milo/releases/tag/v0.32.6) release deletes a suspended project once a retention window you configure passes. In milo [v0.32.8](https://github.com/milo-os/milo/releases/tag/v0.32.8), project suspensions and reinstatements reach the activity feed instead of failing.
+
+  milo [v0.32.7](https://github.com/milo-os/milo/releases/tag/v0.32.7) requires `spec` on `PlatformAccess` and `UserPreference`. A stored object of either kind without `spec` is rejected on update, including status writes.
+
+  Details: [Escalate suspended projects to deletion after a configurable retention window](https://github.com/milo-os/milo/pull/758) (#758), [Reject spec-less PlatformAccess and UserPreference](https://github.com/milo-os/milo/pull/778) (#778)
+</Update>
+
+<Update label="September 9, 2026" description="Activity and search" tags={["New"]}>
+  ## Search from datumctl
+
+  The search [v0.8.0](https://github.com/milo-os/search/releases/tag/v0.8.0) release adds a search plugin you install with `datumctl plugin install search`. It uses your existing sign-in and organization or project scope, and it pages through results. The release also adds a generated Go client for search queries and index policies.
+
+  The indexer keeps its memory flat when Meilisearch stalls, instead of climbing to its limit.
+
+  Details: [search v0.8.0 release](https://github.com/milo-os/search/releases/tag/v0.8.0)
+</Update>
+
+<Update label="September 2, 2026" description="Platform" tags={["Improved"]}>
+  ## IP classes replace pool-by-name claims
+
+  The ipam [v0.4.0](https://github.com/milo-os/ipam/releases/tag/v0.4.0) release makes IPAM self-service. A claim names an `IPClass` and a scope instead of a pool, and the allocator provisions that class's pools on the first claim. A claim with no class uses the default class for its address family.
+
+  This release breaks v0.3.1 data. `IPPool.status.capacity` becomes a string, and `IPClaim.spec.poolRef` and `spec.poolSelector` are gone, so pools and claims written by v0.3.1 can't be read, listed or deleted. Release claims and delete pools before you upgrade. A deployment with no `IPClass` objects can't serve claims.
+
+  Details: [ipam v0.4.0 release](https://github.com/milo-os/ipam/releases/tag/v0.4.0)
+</Update>
+
+<Update label="September 1, 2026" description="Integrations" tags={["New"]}>
+  ## Offers sync to Amberflo plans
+
+  The amberflo-provider [v0.0.4](https://github.com/milo-os/amberflo-provider/releases/tag/v0.0.4) release syncs Milo offers and billing entitlements to Amberflo pricing plans, posted as custom plans. The amberflo-provider [v0.0.5](https://github.com/milo-os/amberflo-provider/releases/tag/v0.0.5) release adopts Amberflo objects left over from earlier syncs.
+
+  Details: [Sync Offers and BillingEntitlements to Amberflo plans](https://github.com/milo-os/amberflo-provider/pull/14) (#14), [Post Amberflo plans as custom pricing plans](https://github.com/milo-os/amberflo-provider/pull/20) (#20), [Adopt leftover Amberflo objects](https://github.com/milo-os/amberflo-provider/pull/22) (#22)
+</Update>
+
+<Update label="September 1, 2026" description="Platform" tags={["New"]}>
+  ## Locations and service dependencies
+
+  The locations [v0.0.1](https://github.com/milo-os/locations/releases/tag/v0.0.1) release adds a Location API with Milo IAM roles, and protects a location class from deletion while it's in use.
+
+  The service-catalog [v0.5.1](https://github.com/milo-os/service-catalog/releases/tag/v0.5.1) release gives a project what it needs when it enables a service, including the dependencies of its dependencies. A self-service service is enabled without a prompt, and projects get their locations from the locations service.
+
+  Details: [Add the location API types](https://github.com/milo-os/locations/pull/6) (#6), [Give a project what it needs when it enables a service](https://github.com/milo-os/service-catalog/pull/70) (#70), [Enable self-service services without prompting, in plain language](https://github.com/milo-os/service-catalog/pull/79) (#79)
+</Update>
+
+<Update label="August 7, 2026" description="Platform" tags={["Fix"]}>
+  ## Projects finish cleanup before they go
+
+  The milo [v0.32.3](https://github.com/milo-os/milo/releases/tag/v0.32.3) release keeps a deleted project in `Terminating` until its resources are gone. The service-catalog [v0.4.0](https://github.com/milo-os/service-catalog/releases/tag/v0.4.0) release holds project deletion until each service has torn down what it provisioned.
+
+  milo [v0.32.2](https://github.com/milo-os/milo/releases/tag/v0.32.2) removes an organization's namespace when the organization is deleted.
+
+  Details: [Keep projects in Terminating until their resources drain](https://github.com/milo-os/milo/pull/752) (#752), [Gate project deletion on provider teardown via a deprovisioning finalizer](https://github.com/milo-os/service-catalog/pull/58) (#58), [Garbage collect organization namespace on Organization deletion](https://github.com/milo-os/milo/pull/734) (#734)
+</Update>
+
+<Update label="August 7, 2026" description="Billing" tags={["New"]}>
+  ## Invoices, pricing and offers
+
+  The billing [v0.3.0](https://github.com/milo-os/billing/releases/tag/v0.3.0) release adds an `Invoice` resource with invoicing status. The amberflo-provider [v0.0.3](https://github.com/milo-os/amberflo-provider/releases/tag/v0.0.3) release syncs Amberflo invoices into Milo.
+
+  The billing [v0.3.1](https://github.com/milo-os/billing/releases/tag/v0.3.1) release adds `ServicePricing`, `Offer` and `BillingEntitlement`. The service-catalog [v0.4.1](https://github.com/milo-os/service-catalog/releases/tag/v0.4.1) release publishes a service's pricing and default entitlements to its consumers.
+
+  Details: [Add Invoice CRD and invoicing status](https://github.com/milo-os/billing/pull/90) (#90), [Sync Amberflo invoices into Milo](https://github.com/milo-os/amberflo-provider/pull/12) (#12), [Add ServicePricing, Offer, and BillingEntitlement CRDs](https://github.com/milo-os/billing/pull/91) (#91)
+</Update>
+
+<Update label="August 3, 2026" description="Identity and access" tags={["New"]}>
+  ## Passkeys
+
+  The milo [v0.32.0](https://github.com/milo-os/milo/releases/tag/v0.32.0) release adds a read-only `Passkey` kind and passkey and email sign-in providers. milo [v0.32.1](https://github.com/milo-os/milo/releases/tag/v0.32.1) lets users list their own passkeys.
+
+  The zitadel-provider [v0.8.11](https://github.com/milo-os/zitadel-provider/releases/tag/v0.8.11) release notifies a user when a passkey is added, and doesn't send the suspicious sign-in email for a session verified by passkey.
+
+  milo v0.32.0 also moves IAM to the `PlatformAccess` resource, which fixes waitlist emails that weren't being sent.
+
+  Details: [Add read-only Passkey kind and passkey/email login providers](https://github.com/milo-os/milo/pull/727) (#727), [Read-only passkeys REST resource + passkey-added notification](https://github.com/milo-os/zitadel-provider/pull/124) (#124), [Fix Waitlist Emails Not Being Sent by Transitioning to PlatformAccess](https://github.com/milo-os/milo/pull/738) (#738)
+</Update>
+
+<Update label="July 29, 2026" description="Platform" tags={["New"]}>
+  ## Project suspension
+
+  The milo [v0.31.0](https://github.com/milo-os/milo/releases/tag/v0.31.0) release adds a `ProjectSuspension` resource with validation and IAM roles. milo [v0.31.1](https://github.com/milo-os/milo/releases/tag/v0.31.1) carries a suspension through to the project's resources and manages its lifecycle. The service-catalog [v0.4.0](https://github.com/milo-os/service-catalog/releases/tag/v0.4.0) release gives services suspend and resume hooks that don't destroy anything.
+
+  milo v0.30.1 also unifies the organization model behind one onboarding gate.
+
+  Details: [Implement ProjectSuspension CRD, validation webhooks, and IAM roles](https://github.com/milo-os/milo/pull/722) (#722), [Implement project suspension propagation and lifecycle management](https://github.com/milo-os/milo/pull/728) (#728), [Add non-destructive Suspend/Resume hooks for project suspension](https://github.com/milo-os/service-catalog/pull/59) (#59)
+</Update>
+
+<Update label="July 9, 2026" description="Activity and search" tags={["Improved"]}>
+  ## Array fields in search and no ghost entries
+
+  The search [v0.7.0](https://github.com/milo-os/search/releases/tag/v0.7.0) release accepts `[*]` in a `ResourceIndexPolicy` field path, so `.spec.ports[*].name` makes every port's name searchable, not just the first.
+
+  It also stops deleted resources from coming back. When a resource with a finalizer was deleted, the update that removed the finalizer was indexed as a normal write, which put the entry back in search.
+
+  Details: [search v0.7.0 release](https://github.com/milo-os/search/releases/tag/v0.7.0)
+</Update>
+
+<Update label="July 1, 2026" description="Platform" tags={["Improved"]}>
+  ## Install the IPAM plugin with datumctl
+
+  The ipam [v0.2.0](https://github.com/milo-os/ipam/releases/tag/v0.2.0) release builds the `milo-ipam` CLI plugin for Linux, macOS and Windows on amd64 and arm64 with every release, so you can install it through `datumctl`. The ipam [v0.3.1](https://github.com/milo-os/ipam/releases/tag/v0.3.1) release fixes the plugin manifest, so `datumctl plugin install milo-os/ipam` succeeds. Before, every install stopped while reading the manifest.
+
+  Details: [ipam v0.2.0 release](https://github.com/milo-os/ipam/releases/tag/v0.2.0), [ipam v0.3.1 release](https://github.com/milo-os/ipam/releases/tag/v0.3.1)
+</Update>
+
+<Update label="June 30, 2026" description="Platform" tags={["New"]}>
+  ## IP address management
+
+  The ipam [v0.1.0](https://github.com/milo-os/ipam/releases/tag/v0.1.0) release adds `IPPool`, `IPClaim` and `IPAllocation` in `ipam.miloapis.com/v1alpha1`. A claim returns its allocated CIDR in the create response, with no polling. Pools nest, inherit their address family and report their capacity, for IPv4 and IPv6.
+
+  Milo IAM governs IPAM resources, and quota gates it per project through the service catalog. The `milo-ipam` CLI plugin works with the service.
+
+  Details: [ipam v0.1.0 release](https://github.com/milo-os/ipam/releases/tag/v0.1.0)
+</Update>
+
+<Update label="June 29, 2026" description="Identity and access" tags={["New"]}>
+  ## One resource for a user's platform access
+
+  The milo [v0.29.0](https://github.com/milo-os/milo/releases/tag/v0.29.0) release adds a `PlatformAccess` resource that tracks a user's access from sign-up onward, and prepares one for every active user. A `PolicyBinding` can now name its subject, and Milo resolves the UID.
+
+  The zitadel-provider [v0.8.8](https://github.com/milo-os/zitadel-provider/releases/tag/v0.8.8) release detects suspicious sign-ins and emails the user.
+
+  Details: [Add PlatformAccess resource for unified user access lifecycle](https://github.com/milo-os/milo/pull/660) (#660), [Resolve PolicyBinding subject uid from name](https://github.com/milo-os/milo/pull/653) (#653), [Add suspicious login detection with email notification](https://github.com/milo-os/zitadel-provider/pull/113) (#113)
+</Update>
+
+<Update label="June 25, 2026" description="Integrations" tags={["New"]}>
+  ## Stripe and Amberflo billing providers
+
+  The stripe-provider [v0.1.7](https://github.com/milo-os/stripe-provider/releases/tag/v0.1.7) release connects billing accounts to Stripe. It keeps one Stripe customer per billing account, syncs edits and the default payment method, and treats a rejected tax ID as non-fatal.
+
+  The amberflo-provider [v0.0.1](https://github.com/milo-os/amberflo-provider/releases/tag/v0.0.1) release registers billable meters with Amberflo and delivers usage to it.
+
+  Details: [Initial Stripe payment provider implementation](https://github.com/milo-os/stripe-provider/pull/1) (#1), [Dedup Stripe Customers per BillingAccount + sync BA edits](https://github.com/milo-os/stripe-provider/pull/12) (#12), [Register billable meters with Amberflo automatically](https://github.com/milo-os/amberflo-provider/pull/2) (#2)
+</Update>
+
+<Update label="June 22, 2026" description="Platform" tags={["New"]}>
+  ## Service catalog and service enablement
+
+  The service-catalog [v0.1.0](https://github.com/milo-os/service-catalog/releases/tag/v0.1.0) release lets service operators declare where their service is deployed and ready. In [v0.2.0](https://github.com/milo-os/service-catalog/releases/tag/v0.2.0), consumers who enable a service see which locations are available.
+
+  The service-catalog [v0.3.0](https://github.com/milo-os/service-catalog/releases/tag/v0.3.0) release adds enablement for private beta services: a consumer requests access, an operator approves it, and quota is provisioned. In [v0.3.1](https://github.com/milo-os/service-catalog/releases/tag/v0.3.1), an approved request activates the entitlement, and only projects that enabled a service are engaged.
+
+  Details: [Let service operators declare where their service is deployed and ready](https://github.com/milo-os/service-catalog/pull/25) (#25), [Private beta service enablement](https://github.com/milo-os/service-catalog/pull/33) (#33), [Activate the customer's entitlement when a gated service request is approved](https://github.com/milo-os/service-catalog/pull/43) (#43)
+</Update>
+
+<Update label="May 29, 2026" description="Billing" tags={["New"]}>
+  ## Billing accounts and usage ingestion
+
+  The billing [v0.1.0](https://github.com/milo-os/billing/releases/tag/v0.1.0) release adds a billing service. A `BillingAccount` is bound to an organization with a `BillingAccountBinding`, and a catalog lists the billable dimensions. Usage events arrive through a durable ingestion pipeline that attributes each one to its account.
+
+  - **Payment methods:** billing [v0.2.0](https://github.com/milo-os/billing/releases/tag/v0.2.0) adds `PaymentMethod` and `PaymentMethodClass`.
+  - **Account quota:** billing v0.2.2 limits the billing accounts each organization can hold.
+  - **Display names:** billing [v0.2.3](https://github.com/milo-os/billing/releases/tag/v0.2.3) shows a billing account's display name.
+
+  Details: [Add BillingAccount and BillingAccountBinding CRD types](https://github.com/milo-os/billing/pull/3) (#3), [Implement durable usage ingestion pipeline with JetStream-backed attribution](https://github.com/milo-os/billing/pull/25) (#25), [Add PaymentMethod and PaymentMethodClass CRDs](https://github.com/milo-os/billing/pull/37) (#37)
+</Update>
+
+<Update label="May 26, 2026" description="Notifications" tags={["New"]}>
+  ## Contact group enrollment policies
+
+  The milo [v0.26.0](https://github.com/milo-os/milo/releases/tag/v0.26.0) release adds a `ContactGroupEnrollmentPolicy`, which adds contacts to a contact group automatically instead of one membership at a time.
+
+  Details: [Introduce ContactGroupEnrollmentPolicy and controller to automate contact group memberships](https://github.com/milo-os/milo/pull/603) (#603)
+</Update>
+
+<Update label="May 13, 2026" description="Identity and access" tags={["New"]}>
+  ## Fraud checks for new users
+
+  The fraud [v0.2.0](https://github.com/milo-os/fraud/releases/tag/v0.2.0) release evaluates each new user automatically and applies the outcome to their platform access. A result that needs review waits for a person instead of rejecting the user.
+
+  The fraud [v0.2.7](https://github.com/milo-os/fraud/releases/tag/v0.2.7) release sends the MaxMind device tracking token to minFraud, and zitadel-provider v0.8.6 copies that token onto the user. In the fraud [v0.2.9](https://github.com/milo-os/fraud/releases/tag/v0.2.9) release, observe mode no longer blocks users.
+
+  Details: [Add UserFraudTrigger controller for automatic evaluations](https://github.com/milo-os/fraud/pull/5) (#5), [Forward MaxMind device tracking_token to minFraud](https://github.com/milo-os/fraud/pull/39) (#39), [Observe mode no longer blocks users](https://github.com/milo-os/fraud/pull/43) (#43)
+</Update>
+
+<Update label="May 11, 2026" description="Platform" tags={["New"]}>
+  ## Discovery contexts and the move to milo-os
+
+  The milo [v0.25.0](https://github.com/milo-os/milo/releases/tag/v0.25.0) release adds a `DiscoveryContextPolicy` resource, so operators decide which APIs a client discovers in each context. Milo's own services, including activity, search and fraud, ship policies for their resources. Anyone can read the `ResourceRegistration` catalog, and a registration can now describe a feature.
+
+  With these releases, the Milo repositories move from the `datum-cloud` GitHub organization to `milo-os`.
+
+  Details: [Add DiscoveryContextPolicy CRD and discovery context filtering](https://github.com/milo-os/milo/pull/607) (#607), [Add public read access to ResourceRegistration catalog](https://github.com/milo-os/milo/pull/604) (#604), [Update references for the move to milo-os](https://github.com/milo-os/milo/pull/609) (#609)
+</Update>
+
+<Update label="April 30, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Session device and location details
+
+  The milo [v0.24.5](https://github.com/milo-os/milo/releases/tag/v0.24.5) release adds the user agent and last update time to sessions. The graphql-gateway [v0.4.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.4.0) release adds a sessions resolver that parses the user agent and looks up the IP address's location. The zitadel-provider [v0.8.4](https://github.com/milo-os/zitadel-provider/releases/tag/v0.8.4) release fills the new fields and checks with Milo before one user looks up another's sessions.
+
+  Details: [Add user agent field and updatedAt to session endpoint](https://github.com/milo-os/milo/pull/534) (#534), [Add sessions resolver that enriches via milo identity API](https://github.com/milo-os/graphql-gateway/pull/27) (#27), [Authorize cross-user session/identity lookups via SAR to milo](https://github.com/milo-os/zitadel-provider/pull/69) (#69)
+</Update>
+
+<Update label="April 29, 2026" description="Identity and access" tags={["New"]}>
+  ## Machine accounts with rotating keys
+
+  The milo [v0.24.3](https://github.com/milo-os/milo/releases/tag/v0.24.3) release lets a machine account authenticate with keys and be a subject in a `PolicyBinding`, which must name its namespace. The openfga-provider [v0.7.0](https://github.com/milo-os/openfga-provider/releases/tag/v0.7.0) release authorizes machine accounts the same way as users. The zitadel-provider [v0.8.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.8.0) release supports their keys end to end, including key rotation.
+
+  milo [v0.24.8](https://github.com/milo-os/milo/releases/tag/v0.24.8) renames machine accounts to service accounts in its configuration. milo v0.24.3 also removes policy bindings when an invitation is deleted, and organization memberships when a user is deleted.
+
+  Details: [Add MachineAccount support to PolicyBinding subjects with mandatory namespace validation](https://github.com/milo-os/milo/pull/552) (#552), [Machine account keys](https://github.com/milo-os/zitadel-provider/pull/80) (#80), [Rename machine accounts to service accounts in config](https://github.com/milo-os/milo/pull/586) (#586)
+</Update>
+
+<Update label="April 28, 2026" description="Platform" tags={["Fix"]}>
+  ## No 502s during API server rollouts
+
+  The milo [v0.24.4](https://github.com/milo-os/milo/releases/tag/v0.24.4) release stops the API server returning 502 errors while it rolls out. It also shows only the APIs that apply in each context, including through `datumctl`.
+
+  The milo [v0.24.2](https://github.com/milo-os/milo/releases/tag/v0.24.2) release fixes project creation that waited on slow deletions.
+
+  Details: [Eliminate 502 errors during rolling deployments](https://github.com/milo-os/milo/pull/560) (#560), [Show only the APIs that make sense for each context](https://github.com/milo-os/milo/pull/567) (#567), [Fix project creation delays caused by slow deletions](https://github.com/milo-os/milo/pull/553) (#553)
+</Update>
+
+<Update label="April 27, 2026" description="Activity and search" tags={["New"]}>
+  ## Search across Milo resources
+
+  The search [v0.1.0](https://github.com/milo-os/search/releases/tag/v0.1.0) release adds a `SearchQuery` API. A `ResourceIndexPolicy` chooses which resources the indexer picks up and re-indexes them when the policy changes. The search [v0.3.0](https://github.com/milo-os/search/releases/tag/v0.3.0) release keeps each tenant's results separate.
+
+  The search [v0.4.0](https://github.com/milo-os/search/releases/tag/v0.4.0) release indexes every resource of a kind when its policy sets no conditions.
+
+  Details: [Introduce SearchQuery API and Refine Indexing Infrastructure](https://github.com/milo-os/search/pull/50) (#50), [Implement multi-tenant search support](https://github.com/milo-os/search/pull/72) (#72), [Index all resources when no conditions are configured](https://github.com/milo-os/search/pull/84) (#84)
+</Update>
+
+<Update label="March 31, 2026" description="Identity and access" tags={["Improved"]}>
+  ## Faster authorization and system-wide access
+
+  The openfga-provider [v0.4.0](https://github.com/milo-os/openfga-provider/releases/tag/v0.4.0) release adds a direct permission model that resolves an authorization check in 1 to 3 reads instead of about 27. It rolls out behind the `DirectPermissionTuples` and `LegacyRoleBindingModel` feature gates.
+
+  - **System-wide access:** openfga-provider v0.5.0 lets users with system-wide access, such as staff, open a specific resource, not only list it. v0.6.1 fixes staff access to resources in other users' projects.
+  - **Overlapping policies:** openfga-provider v0.5.1 fixes conflicts when several access policies target one resource.
+  - **Organization roles:** milo [v0.24.0](https://github.com/milo-os/milo/releases/tag/v0.24.0) adds organization-scoped IAM roles, and milo v0.21.0 gives the owner role IAM admin permissions.
+
+  Details: [Faster authorization with support for system-wide access grants](https://github.com/milo-os/openfga-provider/pull/82) (#82), [Fix permission conflicts when multiple access policies target the same resource](https://github.com/milo-os/openfga-provider/pull/83) (#83), [Add organization-scoped IAM roles](https://github.com/milo-os/milo/pull/532) (#532)
+</Update>
+
+<Update label="March 12, 2026" description="Activity and search" tags={["New"]}>
+  ## Readable activity feed and events
+
+  The activity [v0.3.0](https://github.com/milo-os/activity/releases/tag/v0.3.0) release turns audit logs into plain-language summaries, such as "Alice created HTTPProxy for myservice.com", from translation rules you write.
+
+  - **Control plane events:** status events that used to expire after an hour are stored and searchable next to audit logs.
+  - **Reprocess history:** a `ReindexJob` applies a new rule to stored history.
+  - **Embeddable UI:** the `@datum-cloud/activity-ui` package provides an activity feed, policy editor and event explorer.
+  - **AI assistants:** an MCP server lets tools such as Claude query activity data.
+
+  The release also streams updates in real time and adds access roles for every resource. milo [v0.20.0](https://github.com/milo-os/milo/releases/tag/v0.20.0) forwards events to the Activity API.
+
+  Details: [activity v0.3.0 release](https://github.com/milo-os/activity/releases/tag/v0.3.0), [Add Events proxy for Activity API forwarding](https://github.com/milo-os/milo/pull/513) (#513)
+</Update>
+
+<Update label="March 9, 2026" description="Platform" tags={["New"]}>
+  ## GraphQL gateway for the Milo API
+
+  The graphql-gateway [v0.1.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.1.0) release adds a GraphQL gateway in front of the Milo API server, served over HTTPS with OpenTelemetry tracing. The graphql-gateway [v0.2.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.2.0) release moves schema composition off the request thread.
+
+  Details: [GraphQL Gateway for Milo APIServer](https://github.com/milo-os/graphql-gateway/pull/1) (#1), [Migrate GraphQL Gateway to HTTPS](https://github.com/milo-os/graphql-gateway/pull/10) (#10), [Move supergraph composition to a worker thread](https://github.com/milo-os/graphql-gateway/pull/15) (#15)
+</Update>
+
+<Update label="February 28, 2026" description="Platform" tags={["New"]}>
+  ## Notes on resources
+
+  The milo [v0.19.0](https://github.com/milo-os/milo/releases/tag/v0.19.0) release moves the Notes API into its own `notes.miloapis.com` group. The milo [v0.19.1](https://github.com/milo-os/milo/releases/tag/v0.19.1) release lets you attach notes to projects and organizations, and looks up a note's subject across clusters.
+
+  Details: [Graduate Notes API to dedicated notes.miloapis.com group](https://github.com/milo-os/milo/pull/488) (#488), [Allow notes to be attached to project and organization resources](https://github.com/milo-os/milo/pull/507) (#507), [Add multi-cluster support for notes webhook subject lookup](https://github.com/milo-os/milo/pull/510) (#510)
+</Update>
+
+<Update label="January 28, 2026" description="Notifications" tags={["Improved"]}>
+  ## Users sync to contacts and Loops
+
+  The milo [v0.17.0](https://github.com/milo-os/milo/releases/tag/v0.17.0) release keeps each user in sync with a contact, and contact groups gain a description. The loops-provider [v0.1.0](https://github.com/milo-os/loops-provider/releases/tag/v0.1.0) release syncs contacts and group memberships to Loops.
+
+  - **Several providers:** milo v0.16.1 sends to several email providers and syncs mailing lists.
+  - **Group visibility:** milo v0.16.0 lets users list only public contact groups and the private groups they belong to.
+  - **One contact per email:** milo [v0.17.1](https://github.com/milo-os/milo/releases/tag/v0.17.1) refuses a second contact with the same email address in another namespace.
+
+  Details: [Sync Users with Contacts](https://github.com/milo-os/milo/pull/485) (#485), [Support multiple providers and mailing list synchronization](https://github.com/milo-os/milo/pull/459) (#459), [Add Contact and ContactGroupMembership controllers for Loops sync](https://github.com/milo-os/loops-provider/pull/5) (#5)
+</Update>
+
+<Update label="January 28, 2026" description="Identity and access" tags={["Improved"]}>
+  ## User identities and verified email
+
+  The milo [v0.16.0](https://github.com/milo-os/milo/releases/tag/v0.16.0) release adds a `UserIdentities` API that lists the identity providers a user signs in with. The zitadel-provider [v0.7.2](https://github.com/milo-os/zitadel-provider/releases/tag/v0.7.2) release reports each provider by its real name.
+
+  milo v0.16.2 accepts a change to a user's email only from a verified identity provider. milo [v0.17.0](https://github.com/milo-os/milo/releases/tag/v0.17.0) adds an identity viewer role.
+
+  Details: [Implement UserIdentities dynamic REST API in Milo](https://github.com/milo-os/milo/pull/472) (#472), [Restrict User email updates to verified identity providers](https://github.com/milo-os/milo/pull/482) (#482), [Identity viewer role](https://github.com/milo-os/milo/pull/490) (#490)
+</Update>
+
+<Update label="January 21, 2026" description="Activity and search" tags={["New"]}>
+  ## Activity service for audit logs
+
+  The activity [v0.1.0](https://github.com/milo-os/activity/releases/tag/v0.1.0) release adds a service that stores Milo's audit logs in ClickHouse and serves them through the Milo API, with an `activity` CLI to query them. You can filter by user UID, and private IP addresses are removed from the stored logs.
+
+  The activity [v0.2.0](https://github.com/milo-os/activity/releases/tag/v0.2.0) release lets you view a resource's history over time.
+
+  Details: [Add aggregated API server implementation](https://github.com/milo-os/activity/pull/2) (#2), [Introduce the activity CLI](https://github.com/milo-os/activity/pull/5) (#5), [View resource history over time](https://github.com/milo-os/activity/pull/29) (#29)
+</Update>
+
+<Update label="December 23, 2025" description="Identity and access" tags={["Improved"]}>
+  ## Avatars and sign-in details on users
+
+  The milo [v0.13.0](https://github.com/milo-os/milo/releases/tag/v0.13.0) release adds a user's avatar URL and last sign-in provider to their status. The zitadel-provider [v0.5.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.5.0) release fills them in from the identity provider at sign-in.
+
+  milo v0.14.0 adds a fingerprint ID to sessions, and milo [v0.14.2](https://github.com/milo-os/milo/releases/tag/v0.14.2) shows the avatar on organization memberships. milo v0.14.1 removes the `organizations.list` permission from the viewer role.
+
+  Details: [Add Avatar URL and Last Login Provider to UserStatus in User API](https://github.com/milo-os/milo/pull/454) (#454), [Add fingerprintID to sessions API](https://github.com/milo-os/milo/pull/457) (#457), [Remove 'organizations.list' permission from viewer role](https://github.com/milo-os/milo/pull/462) (#462)
+</Update>
+
+<Update label="November 20, 2025" description="Identity and access" tags={["New"]}>
+  ## Platform invitations and waitlist access
+
+  The milo [v0.11.0](https://github.com/milo-os/milo/releases/tag/v0.11.0) release lets you invite people to the platform itself, not only to an organization. milo [v0.12.0](https://github.com/milo-os/milo/releases/tag/v0.12.0) grants an invited person access by managing their access approval and rejection records, and sends waitlist emails.
+
+  milo v0.10.0 lets users list their own invitations, and milo v0.12.0 lets a member leave an organization on their own. milo [v0.12.5](https://github.com/milo-os/milo/releases/tag/v0.12.5) stops approving legacy users automatically.
+
+  Details: [Support inviting users to the platform](https://github.com/milo-os/milo/pull/385) (#385), [Grant access to Datum Cloud for invited users by managing PlatformRejection and PlatformAccessApproval records](https://github.com/milo-os/milo/pull/398) (#398), [Add organization membership self-delete role and functionality](https://github.com/milo-os/milo/pull/431) (#431)
+</Update>
+
+<Update label="November 18, 2025" description="Notifications" tags={["Improved"]}>
+  ## Contacts across email providers
+
+  The milo [v0.12.1](https://github.com/milo-os/milo/releases/tag/v0.12.1) release lets one contact work with several email providers. The resend-provider [v0.2.2](https://github.com/milo-os/resend-provider/releases/tag/v0.2.2) release syncs contacts and newsletter contacts to Loops.
+
+  - **Segments:** resend-provider v0.2.1 moves from Resend audiences to segments.
+  - **Richer email:** milo v0.12.2 adds fields for an email's content.
+  - **Sent email in status:** resend-provider [v0.2.4](https://github.com/milo-os/resend-provider/releases/tag/v0.2.4) records the details of each sent email on its status, for auditing.
+
+  Details: [Update contact API to support multiple providers](https://github.com/milo-os/milo/pull/429) (#429), [Implements Contacts and Newsletter Contacts Sync to new Loops Provider](https://github.com/milo-os/resend-provider/pull/17) (#17), [Add Sent Email Details to CR Status for Auditing](https://github.com/milo-os/resend-provider/pull/19) (#19)
+</Update>
+
+<Update label="October 31, 2025" description="Identity and access" tags={["New"]}>
+  ## Organization roles, invitations and a waitlist
+
+  October's milo releases, from [v0.5.0](https://github.com/milo-os/milo/releases/tag/v0.5.0) to [v0.9.3](https://github.com/milo-os/milo/releases/tag/v0.9.3), build out who can join an organization and what they can do there.
+
+  - **Membership roles:** organizations and projects get new roles, and milo v0.8.0 manages organization membership by role. milo v0.9.0 refuses to remove an organization's last owner.
+  - **Invitations:** invitations carry the organization and inviter details, and Milo refuses a duplicate invitation, one that names missing roles, or one for someone who is already a member.
+  - **Waitlist:** milo v0.8.0 adds `PlatformAccessApproval`, `PlatformAccessRejection` and `PlatformInvitation`, and a user's registration status follows them.
+  - **Effective permissions:** milo v0.9.3 reports the permissions a user ends up with.
+
+  milo v0.9.0 also validates organization and project names.
+
+  Details: [Add role-based organization membership management](https://github.com/milo-os/milo/pull/377) (#377), [Define Waitlist APIs](https://github.com/milo-os/milo/pull/372) (#372), [Add effective permissions](https://github.com/milo-os/milo/pull/397) (#397)
+</Update>
+
+<Update label="October 23, 2025" description="Notifications" tags={["New"]}>
+  ## Contacts, contact groups and email broadcasts
+
+  The milo [v0.5.0](https://github.com/milo-os/milo/releases/tag/v0.5.0) release adds `Contact`, `ContactGroup`, `ContactGroupMembership` and `EmailBroadcast` resources, so you can keep a list of people and send one email to a whole group. The resend-provider [v0.1.0](https://github.com/milo-os/resend-provider/releases/tag/v0.1.0) release sends Milo email through Resend and syncs contacts to it.
+
+  Later October releases tighten the rules. milo v0.6.0 lets a contact reference only a Milo user, and milo [v0.7.3](https://github.com/milo-os/milo/releases/tag/v0.7.3) refuses a duplicate contact.
+
+  Details: [Introduce Contact, ContactGroup, ContactGroupMembership & EmailBroadcast CRDs](https://github.com/milo-os/milo/pull/286) (#286), [Add resend provider and webhook server](https://github.com/milo-os/resend-provider/pull/1) (#1), [Enhance Contact validation webhook to avoid duplicates](https://github.com/milo-os/milo/pull/331) (#331)
+</Update>
+
+<Update label="October 22, 2025" description="Platform" tags={["New"]}>
+  ## Quotas enforced at admission
+
+  The milo [v0.7.0](https://github.com/milo-os/milo/releases/tag/v0.7.0) release adds a policy-driven quota system. A new `quota.miloapis.com` API group holds the quota primitives, and Milo checks quotas when a request arrives, so a resource that would exceed its limit is refused before it is created.
+
+  Quota policies can use Common Expression Language (CEL) for their conditions and templates, and enforcement works across several clusters. The release also adds distributed tracing to the API server. Quota API documentation is in the milo repository.
+
+  Details: [Introduce a policy-driven quota system w/ real-time enforcement](https://github.com/milo-os/milo/pull/322) (#322), [Support multi-cluster quota enforcement](https://github.com/milo-os/milo/pull/351) (#351), [Introduce Quota APIs and API documentation](https://github.com/milo-os/milo/pull/283) (#283)
+</Update>
+
+<Update label="September 22, 2025" description="Identity and access" tags={["New"]}>
+  ## Automated user invitations
+
+  The milo [v0.4.3](https://github.com/milo-os/milo/releases/tag/v0.4.3) release automates user invitations, so an invited person receives their invitation without a manual step. Earlier September releases round out user management:
+
+  - **Cleanup on user deletion:** milo v0.4.0 garbage collects the resources that belong to a user when you delete that user.
+  - **Organization creator policy:** milo v0.4.0 adds a policy for who can create organizations.
+  - **Email outside Milo:** milo v0.4.2 lets Milo send email to addresses that don't belong to a Milo user.
+
+  Details: [Automate user invitation](https://github.com/milo-os/milo/pull/256) (#256), [Garbage collect resources on user deletion](https://github.com/milo-os/milo/pull/265) (#265), [Allow sending emails to external (non-Milo) addresses](https://github.com/milo-os/milo/pull/277) (#277)
+</Update>
