@@ -36,13 +36,26 @@ Records that Datum manages for you, such as a zone's `SOA` and apex `NS` records
 
 ## I can't create a zone for my domain
 
-A domain can belong to only one zone on Datum. If another zone already claims the domain, the new zone isn't accepted. Check whether the zone already exists in another of your projects. If you can't find it, contact [support@datum.net](mailto:support@datum.net).
+A domain name can belong to only one zone on Datum, across all projects. Datum refuses a new zone when another project already holds the same name, a parent of it, or a child of it. The refused zone reports `DNSZoneInUse`, and Datum retries it about every minute. After a project deletes a zone, the name stays reserved to that project for 24 hours. Check your other projects first, then contact support. For the details, see [My zone is refused](#my-zone-is-refused-claimed-by-another-project).
 
 A zone's domain name can't be changed after you create it. To use a different domain, create a new zone.
 
-## My zone has no nameservers
+## My zone is refused (claimed by another project)
 
-If `datumctl dns zone create` reports `Waiting for domain ownership verification before provisioning DNS`, the zone exists, but Datum won't serve it until you prove you own the domain. Until then, the zone has no nameservers and its records stay `Rejected`. You don't need to recreate the zone. [Verify the domain](/domain-dns/domains#verify-a-domain), and Datum provisions the zone and its records.
+A zone that Datum refuses reports reason `DNSZoneInUse` on both its `Accepted` and `Programmed` conditions, with a message such as `example.com is claimed by another project`. The zone has no nameservers and doesn't serve. To see the reason, run `datumctl dns zone describe example.com`.
+
+If a zone in this same project already serves the name, the message reads `Zone NAMESPACE/NAME in this project already serves example.com.` Delete the duplicate zone.
+
+The name in the message is the one that conflicts. It can be a parent or a child of your zone's name. For example, a zone for `sub.example.com` conflicts with a zone for `example.com` in another project, and the reverse. A parent conflict reads `example.com, a parent of sub.example.com, is claimed by another project.`
+
+Datum retries a refused zone about every minute. When the other zone is deleted and its reservation ends, your zone starts serving on its own. You don't need to delete and recreate it.
+
+When a project deletes a zone, the name stays reserved to that project for 24 hours. Other projects are refused during that time. If you deleted the zone yourself, recreate it in the same project and you get the name back.
+
+To find the conflict:
+
+1. Check your other projects for a zone with the same name, a parent, or a child. Datum doesn't tell you which project holds a name.
+2. If the name isn't in any of your projects, contact [support@datum.net](mailto:support@datum.net) with proof that you own the domain. Support can release a name that someone else created without owning the domain.
 
 ## DNS isn't enabled for my project
 
