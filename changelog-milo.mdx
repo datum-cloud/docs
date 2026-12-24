@@ -40,7 +40,7 @@ noindex: true
 
   The billing [v0.19.0](https://github.com/milo-os/billing/releases/tag/v0.19.0) release builds, holds and sends invoices itself, with tax, credits, payments and an account ledger. Customers can estimate a month's cost from expected usage and see their services by location in `datumctl` and Patch. Staff add lines straight to invoice drafts.
 
-  - **Charges removed:** v0.19.0 removes `Charge` and `ChargeDraft`. Run an openmeter-provider build that releases their finalizer first.
+  - **Charges removed:** v0.19.0 removes `Charge` and `ChargeDraft`, and deploying it deletes every Charge and ChargeDraft in the environment. Run an openmeter-provider build that releases their finalizer first, and follow the release notes' upgrade steps.
   - **Contracts removed:** billing [v0.20.0](https://github.com/milo-os/billing/releases/tag/v0.20.0) removes the contract. A customer's own pricing is an offer, and staff can preview a change of offer on the upcoming invoice. Remove the `ContractStop` gate before deploying, or billing won't start.
   - **Providers:** stripe-provider [v0.6.0](https://github.com/milo-os/stripe-provider/releases/tag/v0.6.0) writes billing's invoices to Stripe, and openmeter-provider [v0.12.0](https://github.com/milo-os/openmeter-provider/releases/tag/v0.12.0) only meters usage.
 
@@ -54,7 +54,7 @@ noindex: true
 
   The milo [v0.44.0](https://github.com/milo-os/milo/releases/tag/v0.44.0) release moves a running Milo's storage between etcd and CockroachDB in either direction, with a `StorageMigration` and the `milo cutover` command. Reads and watches keep working. Writes get a 429 with a retry hint while objects are copied, and a failure before the switch returns writes to the source.
 
-  Servers on CockroachDB need migrations `00005` and `00006` before they start. The move does nothing until you create a `StorageMigration`, start servers with `--storage-migration` and run a cutover job.
+  Servers on CockroachDB need migrations `00005` and `00006` before they start. The move does nothing until you create a `StorageMigration`, start servers with `--storage-migration` and run a cutover job. When the controller manager starts, it deletes every Contact that names a rejected user, and rolling back doesn't restore them. Read the release notes before you upgrade.
 
   The release also adds `WorkloadIdentityIssuer` and `WorkloadIdentityNetworkRule` as APIs only: nothing enforces the network rules yet. milo [v0.44.1](https://github.com/milo-os/milo/releases/tag/v0.44.1) adds a role for editing existing organizations.
 
@@ -74,9 +74,9 @@ noindex: true
 <Update label="December 19, 2026" description="Activity and search" tags={["Fix"]}>
   ## Audit searches leave out credentials
 
-  The activity [v0.11.1](https://github.com/milo-os/activity/releases/tag/v0.11.1) release leaves the recorded contents of credentials out of audit search results. That covers Secrets, service account tokens, account keys and token reviews. Email results show who sent an email, when and the outcome.
+  The activity [v0.11.1](https://github.com/milo-os/activity/releases/tag/v0.11.1) release leaves the recorded contents of credentials out of audit search results. That covers Secrets, service account tokens, account keys and token reviews. Email results show who sent an email, when and the outcome. activity v0.12.0, which was released earlier, does not include these changes.
 
-  In activity [v0.11.2](https://github.com/milo-os/activity/releases/tag/v0.11.2), a results page ends at 4 MiB and its cursor leads to the rest. Each server runs six searches at a time, at most two per user, and a search that waits 10 seconds gets a 429 that Kubernetes clients retry. Audit and event paging no longer skips or repeats results that arrived close together.
+  In activity [v0.11.2](https://github.com/milo-os/activity/releases/tag/v0.11.2), a results page ends at 4 MiB and its cursor leads to the rest. Each server runs six searches at a time, at most two per user, and a search that waits 10 seconds gets a 429 that Kubernetes clients retry. Audit and event paging no longer skips or repeats results that arrived close together. activity v0.12.0 does not include these changes either.
 
   Details: [activity v0.11.1 release](https://github.com/milo-os/activity/releases/tag/v0.11.1), [activity v0.11.2 release](https://github.com/milo-os/activity/releases/tag/v0.11.2)
 </Update>
@@ -106,7 +106,7 @@ noindex: true
 
   The milo [v0.43.0](https://github.com/milo-os/milo/releases/tag/v0.43.0) release adds an `agreements.miloapis.com` API. `Document`, `DocumentRevision` and `DocumentAcceptance` record frozen revisions of legal documents and who accepted each one. Behind the `Agreements` feature gate, users and organizations carry a `TermsAccepted` condition for the current revision of each document.
 
-  The release also cuts CockroachDB work per write and balances watch feeds across nodes.
+  The release also cuts CockroachDB work per write and balances watch feeds across nodes. Servers on CockroachDB must apply migration `00003` before rollout, with `milo storage migrate` or `--cockroachdb-migrate-on-start`, and need CockroachDB 26.4 or later. The `UserDeactivation` kind is removed, replaced by `PlatformAccess`. Read the release notes before you upgrade.
 
   Details: [milo v0.43.0 release](https://github.com/milo-os/milo/releases/tag/v0.43.0)
 </Update>
@@ -142,7 +142,7 @@ noindex: true
 <Update label="December 4, 2026" description="Identity and access" tags={["Improved"]}>
   ## Fraud review and suspension at the API
 
-  The zitadel-provider [v0.13.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.13.0) release makes fraud review and project suspension take effect at the API. Token reviews report each user's platform access, and a suspended project's service accounts are deactivated, so their tokens stop working. Sessions carry the sign-up reCAPTCHA score.
+  The zitadel-provider [v0.13.0](https://github.com/milo-os/zitadel-provider/releases/tag/v0.13.0) release makes fraud review and project suspension take effect at the API. Token reviews report each user's platform access, and a suspended project's service accounts are deactivated, so their tokens stop working. Sessions carry the sign-up reCAPTCHA score. After it deploys, users whose platform access is `Pending` or `Rejected` can no longer write through the API, so check how many users are pending before you roll it out.
 
   - **Risk signals:** fraud [v0.3.11](https://github.com/milo-os/fraud/releases/tag/v0.3.11) can raise a score on MaxMind signals such as anonymous IPs and VPNs, and adds a `recaptcha` provider. Both stay off until a `FraudProvider` configures them.
   - **Staff notifications:** fraud [v0.3.10](https://github.com/milo-os/fraud/releases/tag/v0.3.10) tells staff when a check holds a new user for review or rejects them. It needs a support email and a Slack webhook to turn on.
@@ -164,7 +164,7 @@ noindex: true
 <Update label="December 1, 2026" description="Billing" tags={["Improved"]}>
   ## Public IPv4 metering and usage invoice fixes
 
-  The ipam [v0.8.0](https://github.com/milo-os/ipam/releases/tag/v0.8.0) release meters public IPv4 addresses by the hour: a usage emitter sends one event per bound address every 5 minutes. Only the staging catalog prices the meter, at $0.005 per address-hour, and production's catalog gets no price from this release. IPAM's quotas also show a display name and description.
+  The ipam [v0.8.0](https://github.com/milo-os/ipam/releases/tag/v0.8.0) release meters public IPv4 addresses by the hour: a usage emitter sends one event per bound address every 5 minutes. Only the staging catalog prices the meter, and production's catalog gets no price from this release. IPAM's quotas also show a display name and description.
 
   The stripe-provider [v0.4.2](https://github.com/milo-os/stripe-provider/releases/tag/v0.4.2) release gets usage invoices into Stripe. It rounds quantities and unit prices to Stripe's 12 decimal places and stops counting discounts twice. openmeter-provider [v0.8.1](https://github.com/milo-os/openmeter-provider/releases/tag/v0.8.1) shows usage quantities to 3 decimal places.
 
