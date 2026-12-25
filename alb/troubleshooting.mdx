@@ -96,7 +96,7 @@ In rough order of likelihood:
 
 ## It works from one place and not another
 
-Each client reaches the Datum location nearest to it, and [Envoy](/platform/envoy) in that location serves the request. If a load balancer behaves differently for users in different regions:
+Each client reaches the [ALB location](/alb/overview#how-it-works) nearest to it, and [Envoy](/platform/envoy) in that location serves the request. If a load balancer behaves differently for users in different regions:
 
 1. **Find which location you reach.** Visit [edge.datum.net](https://edge.datum.net/) from the affected network. It shows the Datum location your traffic arrives at.
 2. **Check whether a change is still rolling out.** Each location applies a change on its own schedule. If you changed the load balancer moments ago, wait briefly and try again.

@@ -7,6 +7,34 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 24, 2026" description="Networking" tags={["Fix"]}>
+  ## Custom hostname, gateway status and Basic Auth fixes
+
+  The network-services-operator [v0.47.3](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.47.3) and [v0.48.0](https://github.com/datum-cloud/network-services-operator/releases/tag/v0.48.0) releases fix three things customers hit on Application Load Balancers (ALBs). They take effect once they are deployed.
+
+  - **Records in the hostname's own zone:** when a custom hostname has its own DNS zone in Datum, its record goes into that zone instead of the parent domain's, so the hostname resolves. A record already in the wrong zone moves by itself, which needs dns v0.21.0 or later. An address record of yours at the top of that zone stays and is reported as a conflict, unless it already points at the proxy. A hostname whose domain isn't verified still gets its record in the parent zone until it is.
+  - **Ready gateways stay ready:** a gateway, route or policy that was already ready stays ready while a newly added site has yet to report, and its status names that site. On December 19, one joining site held every gateway at not ready for 90 minutes while they kept serving. A gateway created while a site is silent still waits for it.
+  - **Basic Auth Secrets stay:** the operator no longer deletes a Basic Auth Secret with its security policy, so a recreated policy keeps its Secret. Deleting a proxy removes its policy and leaves the Secret. A policy already being deleted during the upgrade can still lose its Secret, once.
+
+  See [Serve traffic on your own domain](/alb/operations/custom-domains).
+
+  Details: [Write a hostname's record in its own DNS zone](https://github.com/datum-cloud/network-services-operator/pull/1089) (#1089), [Keep gateways ready while a new site joins](https://github.com/datum-cloud/network-services-operator/pull/1073) (#1073), [Keep a basic auth Secret its client uses](https://github.com/datum-cloud/network-services-operator/pull/1079) (#1079)
+</Update>
+
+<Update label="December 23, 2026" description="Account and billing" tags={["Improved"]}>
+  ## Sign out every other browser
+
+  The Cloud Portal [v0.30.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.30.0) release changes account settings and billing pages, taking effect once the release is deployed.
+
+  - **Sign out other browsers:** **Active Sessions** gains a **Sign out other browsers** button that ends every session except the one you're using. It and **Revoke** both ask you to confirm, and a list that fails to load offers a retry. A browser whose session you revoked goes to the signed-out page instead of staying on **Verifying your account**; in staging this took about 2 minutes.
+  - **Read-only primary email:** account settings show your primary email as a read-only field, and saving your name no longer sends the address back.
+  - **Billing without a contract card:** **Subscriptions & Pricing** no longer shows a contract card. Your services and the account's prices take its place, and the billing cycle follows the account's invoice schedule once Datum invoices it, otherwise its payment terms.
+
+  See [Sign in](/account/sign-in#sign-out) and [Billing](/organizations/billing).
+
+  Details: [Sign out other browsers and confirm before revoking](https://github.com/datum-cloud/cloud-portal/pull/1954) (#1954), [Stop reading the account's contract](https://github.com/datum-cloud/cloud-portal/pull/1959) (#1959), [Make the primary email read-only](https://github.com/datum-cloud/cloud-portal/pull/1970) (#1970)
+</Update>
+
 <Update label="December 19, 2026" description="Networking" tags={["Fix"]}>
   ## Proxy cleanup and clearer backend errors
 
@@ -55,6 +83,8 @@ Each entry links to the original announcement in our [changelog discussions](htt
   `set`, `unset`, `list`, `import` and `convert-to-secret` manage an app's keys, and `import` reads a `.env` file, an `envdir` directory or a shell script. Secret values never come from the command line or appear in output. In v1.0.0, the secret prompt ends with Ctrl-D instead of Enter, so a pasted private key or certificate keeps all its lines.
 
   Install it with `datumctl plugin install env`.
+
+  See [Run programs with config and secrets](/datumctl/env).
 
   Details: [Add a command that runs programs with cloud config and secrets](https://github.com/datum-cloud/env/pull/1) (#1), [End the secret prompt with Ctrl-D so pasted values keep lines](https://github.com/datum-cloud/env/pull/20) (#20), [Add the env plugin at v1.0.0](https://github.com/datum-cloud/datumctl-plugins/pull/301) (#301)
 </Update>

@@ -291,6 +291,14 @@
                 "expanded": false
               }
             ]
+          },
+          {
+            "group": "Engineering handbook",
+            "pages": [
+              "engineering/sdlc",
+              "engineering/pull-requests-need-issues"
+            ],
+            "expanded": false
           }
         ]
       },
@@ -338,6 +346,12 @@
               "datumctl/compute/scaling-and-operations",
               "datumctl/compute/viewing-logs",
               "datumctl/compute/destroying-workloads"
+            ]
+          },
+          {
+            "group": "Config & secrets",
+            "pages": [
+              "datumctl/env"
             ]
           },
           {

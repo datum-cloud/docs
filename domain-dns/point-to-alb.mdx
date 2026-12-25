@@ -339,7 +339,7 @@ Both records should show `ACCEPTED=True` and `PROGRAMMED=True`.
 
 | Symptom | Root Cause | Resolution |
 |---------|------------|------------|
-| Zone stuck at `PROGRAMMED=False` | Most often the domain isn't verified yet, which also leaves the zone's records `Rejected`. Delegation doesn't cause this: Datum provisions a zone whether or not your registrar points at it | [Verify the domain](/domain-dns/domains#verify-a-domain), then wait for the zone to be programmed |
+| Zone stuck at `PROGRAMMED=False` | Most often reason `DNSZoneInUse`: another project holds the domain, a parent, or a child, or deleted its zone for the domain within the last 24 hours. Delegation doesn't cause this: Datum provisions a zone whether or not your registrar points at it | Check your other projects for the name. Datum retries about every minute, so the zone programs on its own once the conflict clears. See [My zone is refused](/domain-dns/troubleshooting#my-zone-is-refused-claimed-by-another-project) |
 | `nslookup` / `dig` returns NXDOMAIN | Zone not yet propagated | Wait 1–2 minutes and retry |
 | ALIAS resolves to wrong address | `TARGET` missing trailing dot | Re-apply the record with a trailing dot on the target |
 | Record not appearing | `--validate=false` omitted | Re-apply with `--validate=false` |
