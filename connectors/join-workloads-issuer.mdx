@@ -1,0 +1,100 @@
+---
+title: "Join a workload with another token issuer"
+sidebarTitle: "From other issuers"
+description: "Let a workload that gets its tokens from an identity provider, such as Auth0, join your gVPC network."
+---
+
+A workload that doesn't run in Kubernetes can join your [gVPC](/galactic-vpc/overview) network with a token from its own identity provider. This page uses Auth0 as the example.
+
+For the issuers you can use, see [Supported issuers](/connectors/join-workloads-reference#supported-issuers). For a pod in a Kubernetes cluster, see [Join a Kubernetes workload](/connectors/join-workloads-kubernetes).
+
+<Note>
+  Joining workloads is in preview.
+</Note>
+
+## Before you begin
+
+You need:
+
+- The role, plugins, and gateway in [Join a Kubernetes workload](/connectors/join-workloads-kubernetes#before-you-begin).
+- Permission to set up applications at your issuer.
+
+## Join the network
+
+<Steps>
+  <Step title="Set up the issuer">
+    List the locations of your gateways:
+
+    ```bash
+    datumctl get connectgatewayplacements \
+      -o custom-columns='GATEWAY:.spec.gatewayRef,LOCATION:.spec.locationRef,HOSTNAME:.status.hostname,AUDIENCE:.status.workloadJoin.audience,SELECTOR:.status.workloadJoin.vpcSelector,READY:.status.conditions[?(@.type=="WorkloadIdentityProgrammed")].status'
+    ```
+
+    Pick your network's location that is closest to the workload, and use the values in that row. If they show `<none>`, that location doesn't take workloads yet. `READY` turns `True` once a rule lets a workload in. If you have more than one gateway, `datumctl get connectgateways -o custom-columns='GATEWAY:.metadata.name,NETWORK:.spec.networkRef'` shows which network each one serves.
+
+    Then set up your issuer to give the workload a token that Datum accepts:
+
+    | The token must | In Auth0 |
+    | --- | --- |
+    | Be for your gateway | Create an API with the `AUDIENCE` as its **Identifier**. You can't change it later. |
+    | Have an ID (`jti`) | Set the API's **JSON Web Token (JWT) Profile** to **RFC 9068**. |
+    | Be signed with RS256, ES256, or Ed25519 | Set the API's **Signing Algorithm** to **RS256**. |
+    | Last an hour or less | Set both of the API's access token lifetimes to `3600` seconds or less. The default is 24 hours. |
+    | Name one workload | Create a **Machine to Machine** application for this workload alone, and authorize it for the API. |
+  </Step>
+
+  <Step title="Let the workload in">
+    Register the issuer, then let one application join:
+
+    ```bash
+    datumctl iam issuer create corp-auth0 --issuer-url https://AUTH0_DOMAIN/ --wait
+
+    datumctl iam access-rule create billing --issuer corp-auth0 --network NETWORK \
+      --claim /sub=CLIENT_ID@clients
+    ```
+
+    `AUTH0_DOMAIN` is your tenant's own domain, which ends in `auth0.com`, and not a custom domain. Keep the slash at the end. For now, a tenant can bring only one application into each network.
+  </Step>
+
+  <Step title="Join from your app">
+    Take the program in [Join from your app](/connectors/join-workloads-kubernetes#join-the-network), and run `go get golang.org/x/oauth2`. Import `net/url`, `os`, and `golang.org/x/oauth2/clientcredentials`, and add this at the start of `main`:
+
+    ```go
+    auth0 := clientcredentials.Config{
+        ClientID:       "CLIENT_ID",
+        ClientSecret:   os.Getenv("CLIENT_SECRET"),
+        TokenURL:       "https://AUTH0_DOMAIN/oauth/token",
+        EndpointParams: url.Values{"audience": {"AUDIENCE"}},
+    }
+    tokens := auth0.TokenSource(context.Background())
+    ```
+
+    Then replace the `Credential` line:
+
+    ```go
+    Credential: credential.Func(func(context.Context) (connect.Credential, error) {
+        token, err := tokens.Token()
+        if err != nil {
+            return nil, err
+        }
+        return connect.BearerToken(token.AccessToken), nil
+    }),
+    ```
+
+    Set `CLIENT_SECRET` from your secret store, not in your code. The program keeps each token until it expires, because Auth0 counts every new one toward your plan's quota. It then joins again with a new one. Connections open at that moment are cut, so make your app retry.
+  </Step>
+</Steps>
+
+## End access
+
+To end the application's sessions and stop it from joining, disable its rule:
+
+```bash
+datumctl iam access-rule disable billing
+```
+
+<Warning>
+  Deleting the application at your issuer isn't enough. Its session, and any token it already has, keep working until the token expires.
+</Warning>
+
+For the other ways, and for limits and refusals, see [Workload join reference](/connectors/join-workloads-reference).

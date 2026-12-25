@@ -222,6 +222,14 @@
                   "connectors/overview",
                   "connectors/tunnels",
                   "connectors/join-networks",
+                  {
+                    "group": "Join workloads",
+                    "pages": [
+                      "connectors/join-workloads-kubernetes",
+                      "connectors/join-workloads-issuer",
+                      "connectors/join-workloads-reference"
+                    ]
+                  },
                   "connectors/desktop-apps",
                   "connectors/operations",
                   "connectors/observability",

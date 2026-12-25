@@ -4,7 +4,7 @@ sidebarTitle: "Join networks"
 description: "Use the datumctl connect plugin to join a macOS or Linux device to your project's gVPC networks and reach workloads by their private addresses."
 ---
 
-The `connect` plugin for `datumctl` joins a macOS or Linux device to your project's [gVPC](/galactic-vpc/overview) networks. Applications on the device then reach workloads in the network by their private addresses, with the tools you already use. The device appears in the project as a Connector.
+The `connect` plugin for `datumctl` joins a macOS or Linux device to your project's [gVPC](/galactic-vpc/overview) networks. Applications on the device then reach workloads in the network by their private addresses, with the tools you already use. The device appears in the project as a Connector. To let a workload join with its platform's own token instead, see [Join a Kubernetes workload to a gVPC network](/connectors/join-workloads-kubernetes).
 
 Connect is in preview. Since `v0.1.0`, it ships a daemon written in Go that joins networks. It doesn't share or dial services, connect peer networks, or support Windows. Earlier previews shipped a daemon that shared and dialed services; see [Upgrade from an earlier preview](#upgrade-from-an-earlier-preview).
 
