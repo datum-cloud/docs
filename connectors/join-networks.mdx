@@ -82,6 +82,14 @@ On macOS, and on Linux without systemd-resolved, the helper doesn't change the d
 dig AAAA HOSTNAME.ZONE @RESOLVER_ADDRESS
 ```
 
+A network can gain private DNS after the device joined it. The device then stays connected without private DNS, and `datumctl connect status` warns that the network helper's approval doesn't cover the resolver. To approve it, run `join` again:
+
+```bash
+datumctl connect join NETWORK --project PROJECT
+```
+
+The daemon reconnects with private DNS once the approval covers the resolver.
+
 <Note>
   Private DNS reaches a joined device only when the network has a workload attached. A network with no workload doesn't serve private DNS to joined devices yet.
 </Note>
@@ -104,7 +112,7 @@ This creates one gateway, named after the network, that runs in every available 
 datumctl delete connectgateway NAME --project PROJECT
 ```
 
-A new gateway can take a few minutes to set up, and `join` waits for it. The wait ends when the join succeeds, on any other error, when you press Ctrl-C, or when `--wait-timeout` passes. Without `--wait-timeout`, a join from a script or CI job stops after 15 minutes, and a join from a terminal has no limit. `--wait-timeout 0` removes the limit. Ctrl-C and the timeout exit with status 1; run the same command again to continue.
+A new gateway can take a few minutes to set up, and `join` waits for it. When `join` creates the gateway, it says so at once, and while it waits it prints how many of the gateway's locations are ready, such as `[1:05] 2 of 3 locations ready`. The wait ends when the join succeeds, on any other error, when you press Ctrl-C, or when `--wait-timeout` passes. Without `--wait-timeout`, a join from a script or CI job stops after 15 minutes, and a join from a terminal has no limit. `--wait-timeout 0` removes the limit. Ctrl-C and the timeout exit with status 1; run the same command again to continue.
 
 ### Which location serves the device
 
