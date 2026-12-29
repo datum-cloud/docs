@@ -5,6 +5,16 @@ rss: true
 noindex: true
 ---
 
+<Update label="December 27, 2026" description="Platform" tags={["Improved"]}>
+  ## GraphQL query limits and a hidden schema
+
+  The graphql-gateway [v0.11.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.11.0) release limits how large a GraphQL query can be, taking effect once it's deployed. By default an operation can reach a depth of 12, 200 aliases, 4,000 tokens and a cost of 5,000. An operation over a limit gets a GraphQL error that names it. A request body over 256 KiB gets a 413 before parsing. Each limit has its own setting, such as `GRAPHQL_MAX_DEPTH`.
+
+  The release also hides the schema by default. Introspection and "Did you mean" hints stay off unless `GRAPHQL_INTROSPECTION=true`, and the Laboratory and landing page unless `GRAPHQL_LABORATORY=true`. Client code generation needs the schema, so point it at a gateway with introspection on.
+
+  Details: [Limit GraphQL request size and hide schema by default](https://github.com/milo-os/graphql-gateway/pull/182) (#182), [graphql-gateway v0.11.0 release](https://github.com/milo-os/graphql-gateway/releases/tag/v0.11.0)
+</Update>
+
 <Update label="December 23, 2026" description="Platform" tags={["Improved"]}>
   ## IP pools enforce prefix limits
 
