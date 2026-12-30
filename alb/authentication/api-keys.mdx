@@ -127,7 +127,7 @@ A key identifies a client but grants nothing by itself: every valid key reaches 
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Requests aren't asked for a key, and the policy shows `PendingSecret` | A Secret in `credentialRefs` doesn't exist. Requests aren't protected until it does. | Create the Secret, and check the names. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
+| Requests return `500`, and the policy shows `referenced secret SECRET_NAME does not exist` | A Secret in `credentialRefs` doesn't exist. Requests return `500` until it does. | Create the Secret, and check the names. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `401` with a valid key | The key is sent in a different header, parameter, or cookie than `extractFrom` lists. | Match `extractFrom` to how clients send the key. |
 | A revoked key still works | The key was removed from `stringData` in a manifest but is still in `data`. | Remove it with `datumctl patch`, as above. |
 | The origin receives the key | `sanitize` isn't set. | Set `sanitize: true`. |

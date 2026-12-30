@@ -191,7 +191,7 @@ You can run an identity provider such as Keycloak yourself. Two things to know:
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `500` on every request | The provider was unreachable when the policy arrived. | Check the discovery URL, then delete and reapply the policy. |
-| Requests aren't redirected to sign in, and the policy shows `PendingSecret` | The Secret named in `clientSecret.name` doesn't exist. Requests aren't protected until it does. | Create the Secret, or fix the name. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
+| `500` on every request, and the policy shows `referenced secret SECRET_NAME does not exist` | The Secret named in `clientSecret.name` doesn't exist. Requests return `500` until it does. | Create the Secret, or fix the name. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `redirect_uri_mismatch` or a similar provider error | The redirect URL isn't registered with the provider. | Register `redirectURL` exactly. |
 | A redirect loop after signing in | `redirectURL` points at a different hostname than the one the person used. | Use one hostname, and set `redirectURL` to it. |
 | `401 OAuth flow failed` after signing in | The code exchange failed: a wrong client secret, a callback shared with another policy, or an issuer served through a Datum load balancer. | Check the secret, give each policy its own callback path, or host the issuer outside Datum. |
