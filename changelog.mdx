@@ -7,6 +7,32 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, read the [roadmap](/platform/roadmap).
 
+<Update label="December 23, 2026" description="Account and billing" tags={["Improved"]}>
+  ## Sign out every other browser
+
+  The Cloud Portal [v0.30.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.30.0) release changes account settings and billing pages, taking effect once the release is deployed.
+
+  - **Sign out other browsers:** **Active Sessions** gains a **Sign out other browsers** button that ends every session except the one you're using. It and **Revoke** both ask you to confirm, and a list that fails to load offers a retry. A browser whose session you revoked goes to the signed-out page instead of staying on **Verifying your account**; in staging this took about 2 minutes.
+  - **Read-only primary email:** account settings show your primary email as a read-only field, and saving your name no longer sends the address back.
+  - **Billing without a contract card:** **Subscriptions & Pricing** no longer shows a contract card. Your services and the account's prices take its place, and the billing cycle follows the account's invoice schedule once Datum invoices it, otherwise its payment terms.
+
+  See [Sign in](/account/sign-in#sign-out) and [Billing](/organizations/billing).
+
+  Details: [Sign out other browsers and confirm before revoking](https://github.com/datum-cloud/cloud-portal/pull/1954) (#1954), [Stop reading the account's contract](https://github.com/datum-cloud/cloud-portal/pull/1959) (#1959), [Make the primary email read-only](https://github.com/datum-cloud/cloud-portal/pull/1970) (#1970)
+</Update>
+
+<Update label="December 23, 2026" description="Networking" tags={["Improved", "Early access"]}>
+  ## Gateway progress in `datumctl connect join`
+
+  `datumctl connect join` now says at once when it creates a gateway, and while it waits it prints how many of the gateway's locations are ready, such as `[1:05] 2 of 3 locations ready`. A device whose network gains private DNS after it joined stays connected, and `datumctl connect status` asks you to run `join` again to approve the resolver. The **datum** catalog installs Connect [v0.3.0](https://github.com/datum-cloud/connect/releases/tag/v0.3.0), which carries both changes.
+
+  The Connect [v0.2.0](https://github.com/datum-cloud/connect/releases/tag/v0.2.0), [v0.2.1](https://github.com/datum-cloud/connect/releases/tag/v0.2.1) and v0.3.0 releases also change how gateways are set up, taking effect once they are deployed. A device claims addresses at a location only after that location reports it can serve, so a few devices no longer use up a project's address quota. A Ready binding shows the single address the device uses instead of a range, so update anything that parses it as a range. A project that turns Connect off loses its gateway hostnames for good.
+
+  See [Join a device to a gVPC network](/connectors/join-networks).
+
+  Details: [Report a new gateway's setup at once during join](https://github.com/datum-cloud/connect/pull/272) (#272), [Stay connected when private DNS needs a new approval](https://github.com/datum-cloud/connect/pull/273) (#273), [Update the connect plugin to v0.3.0](https://github.com/datum-cloud/datumctl-plugins/pull/313) (#313)
+</Update>
+
 <Update label="December 18, 2026" description="Cloud Portal" tags={["Improved"]}>
   ## Faster page loads in the portal
 
