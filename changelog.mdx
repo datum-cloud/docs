@@ -21,20 +21,6 @@ Each entry links to the original announcement in our [changelog discussions](htt
   Details: [Write a hostname's record in its own DNS zone](https://github.com/datum-cloud/network-services-operator/pull/1089) (#1089), [Keep gateways ready while a new site joins](https://github.com/datum-cloud/network-services-operator/pull/1073) (#1073), [Keep a basic auth Secret its client uses](https://github.com/datum-cloud/network-services-operator/pull/1079) (#1079)
 </Update>
 
-<Update label="December 23, 2026" description="Account and billing" tags={["Improved"]}>
-  ## Sign out every other browser
-
-  The Cloud Portal [v0.30.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.30.0) release changes account settings and billing pages, taking effect once the release is deployed.
-
-  - **Sign out other browsers:** **Active Sessions** gains a **Sign out other browsers** button that ends every session except the one you're using. It and **Revoke** both ask you to confirm, and a list that fails to load offers a retry. A browser whose session you revoked goes to the signed-out page instead of staying on **Verifying your account**; in staging this took about 2 minutes.
-  - **Read-only primary email:** account settings show your primary email as a read-only field, and saving your name no longer sends the address back.
-  - **Billing without a contract card:** **Subscriptions & Pricing** no longer shows a contract card. Your services and the account's prices take its place, and the billing cycle follows the account's invoice schedule once Datum invoices it, otherwise its payment terms.
-
-  See [Sign in](/account/sign-in#sign-out) and [Billing](/organizations/billing).
-
-  Details: [Sign out other browsers and confirm before revoking](https://github.com/datum-cloud/cloud-portal/pull/1954) (#1954), [Stop reading the account's contract](https://github.com/datum-cloud/cloud-portal/pull/1959) (#1959), [Make the primary email read-only](https://github.com/datum-cloud/cloud-portal/pull/1970) (#1970)
-</Update>
-
 <Update label="December 19, 2026" description="Networking" tags={["Fix"]}>
   ## Proxy cleanup and clearer backend errors
 
