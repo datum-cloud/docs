@@ -146,7 +146,9 @@
               },
               {
                 "group": "Bare metal",
-                "pages": []
+                "pages": [
+                  "bare-metal/overview"
+                ]
               },
               {
                 "group": "ALB",
