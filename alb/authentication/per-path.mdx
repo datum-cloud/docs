@@ -106,7 +106,7 @@ spec:
     # ...
 ```
 
-To leave a path open, add a route for it and attach no policy. A route without its own policy is still covered by a policy on the Gateway, such as the one `datumctl alb auth set` creates. To keep a path open in that case, attach a policy to its route that has only a `cors` block.
+To leave a path open, add a route for it and attach no policy. Basic Auth from `datumctl alb auth set` targets only the load balancer's own route, so it doesn't cover a route you add. A policy on the Gateway, such as Basic Auth turned on in the portal or with an earlier version of the `alb` plugin, still covers it. To keep a path open in that case, attach a policy to its route that has only a `cors` block.
 
 ## Check it
 
