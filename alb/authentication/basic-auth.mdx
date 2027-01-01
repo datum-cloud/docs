@@ -43,7 +43,7 @@ To admit several users, repeat `--user`, as in `--user admin --user editor`. The
 </Warning>
 
 <Note>
-  Basic Auth turned on in the portal, or with an earlier version of the `alb` plugin, targets the load balancer's **Gateway** instead. It covers every route that has no policy of its own, and a route's own policy replaces it for that route. Running `alb auth set` again changes the users but leaves the policy on the Gateway. To move it to the route, run `datumctl alb auth unset ALB_NAME`, then `alb auth set` again. The load balancer isn't protected between the two commands. To see which one a policy targets, run `datumctl get securitypolicy ALB_NAME -o yaml` and check `targetRefs`.
+  Basic Auth turned on in the portal, or with an earlier version of the `alb` plugin, targets the load balancer's **Gateway** instead. It covers every route that has no policy of its own, and a route's own policy replaces it for that route. It also answers the certificate check for a custom hostname with `401`, so Datum can't issue or renew that hostname's certificate. Running `alb auth set` again changes the users but leaves the policy on the Gateway. To move it to the route, run `datumctl alb auth unset ALB_NAME`, then `alb auth set` again. The load balancer isn't protected between the two commands. To see which one a policy targets, run `datumctl get securitypolicy ALB_NAME -o yaml` and check `targetRefs`.
 </Note>
 
 To see which usernames are allowed, run the following command:
@@ -190,6 +190,7 @@ To remove Basic Auth set up with `datumctl alb auth set`, run `datumctl alb auth
 | `401` with the right password | The entry isn't `{SHA}`, or the hash was made from a password with a trailing newline. | Regenerate the entry with `printf '%s'`, not `echo`. |
 | No sign-in prompt | The policy isn't attached, or another policy already targets the route. | Check `targetRefs`, and run `datumctl describe securitypolicy` to look for `Conflicted`. |
 | No password needed after you add CORS, JWT, or another policy | A route-level policy replaced Basic Auth that targets the Gateway, from the portal or an earlier `alb` plugin. | Put `basicAuth` in the route's policy, and run `alb auth unset`. |
+| A custom hostname has no certificate, or its certificate isn't renewed, on a load balancer with Basic Auth | Basic Auth targets the Gateway, from the portal or an earlier `alb` plugin, and answers the certificate check with `401`. Running `alb auth set` again doesn't move it. | Run `datumctl alb auth unset ALB_NAME`, then `alb auth set` again. The load balancer isn't protected between the two commands. |
 | Your CORS, JWT, or other policy has no effect after `alb auth set` | Both policies target the load balancer's route, and the newer one is rejected as `Conflicted`. | Put `basicAuth` in your policy, and run `alb auth unset`. |
 
 Useful commands:
