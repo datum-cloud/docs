@@ -86,17 +86,17 @@ If your Dallas Instances become unhealthy, the ALB sends new requests to Ashburn
 
 An ALB can also send traffic to a site or API that you host elsewhere, so you can use Datum in front of what you already run. NLB traffic works differently: each location has its own public address, and traffic stays in the location it arrives at. See [How the NLB works](/nlb/overview#how-it-works).
 
-## Built on open source
+## Built in the open
 
-Datum's core is open source, and so are the main projects it builds on:
+Datum's core is open source, and it builds on open projects and standards:
 
 | Part | Built with |
 | --- | --- |
 | Control plane | [Milo](https://github.com/datum-cloud/milo), a control plane for service providers based on the Kubernetes API server |
-| Application Load Balancer | [Envoy](/platform/envoy) and Envoy Gateway |
+| Application Load Balancer | [Envoy](/platform/envoy) |
 | gVPC and the backbone | [Galactic](/platform/galactic), Datum's segment routing network |
-| General-purpose Instances | [Kata Containers](https://katacontainers.io) |
-| Tunnels | [Iroh](/platform/iroh-relays), over QUIC |
+| Compute | [Kata Containers](https://katacontainers.io) |
+| Connectors | [MASQUE](https://www.rfc-editor.org/rfc/rfc9484), an open standard for carrying IP traffic over HTTP |
 
 ## Go deeper
 
