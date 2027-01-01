@@ -1,6 +1,6 @@
 ---
 title: "Segment routing"
-description: "How segment routing works, starting from one packet and building up to how Datum uses SRv6 to run private networks, load balancers and connections across every location."
+description: "How segment routing works, starting from one packet and building up to how Datum uses SRv6 to run private networks, load balancers and connections across Datum's locations."
 ---
 
 Datum's backbone uses IPv6 segment routing (SRv6) to carry traffic between locations. Segment routing is usually something only network engineers talk about, but the idea behind it is simple, and once it clicks, a lot of what Datum does makes sense. This page starts with one packet and builds up from there.
@@ -108,7 +108,7 @@ The same mechanism carries more than traffic between Instances. Anything that ne
 ```mermaid
 flowchart TB
   NET["Clients on the internet"]
-  ENV["Envoy · ALB<br/>Datum edge, every location"]
+  ENV["Envoy · ALB<br/>Datum edge, every ALB location"]
   CO["Connectors<br/>your sites and clouds · planned"]
   BB["SRv6 backbone<br/>plain IPv6 between every Datum location"]
   CI["Your Compute Instances<br/>on your gVPC network, every location"]

@@ -46,12 +46,12 @@ flowchart TB
 
 ## How Datum runs Envoy
 
-Datum runs Envoy as a shared fleet, deployed in every Datum location:
+Datum runs Envoy as a shared fleet, deployed in every [ALB location](/alb/overview#how-it-works):
 
-- **One fleet, every customer.** Every location runs a pool of Envoy proxies that serves the ALBs of every customer at once. Datum doesn't run a separate proxy for each ALB, so creating an ALB doesn't wait for new infrastructure to start.
-- **Close to your users.** ALB hostnames are anycast. A client's request arrives at the nearest Datum location, and Envoy in that location terminates TLS and handles it. To see which location you reach, visit [edge.datum.net](https://edge.datum.net/).
-- **Scales with the network.** Each new Datum location adds Envoy capacity close to the users it serves, and Datum adds proxies within a location as traffic grows. You don't size, place or scale a load balancer yourself.
-- **Configured centrally.** You declare an ALB once, in your project. Datum's network services operator turns your resources into Gateway API resources, and Envoy Gateway pushes the resulting configuration to Envoy in every location.
+- **One fleet, every customer.** Every ALB location runs a pool of Envoy proxies that serves the ALBs of every customer at once. Datum doesn't run a separate proxy for each ALB, so creating an ALB doesn't wait for new infrastructure to start.
+- **Close to your users.** ALB hostnames are anycast. A client's request arrives at the nearest ALB location, and Envoy in that location terminates TLS and handles it. To see which location you reach, visit [edge.datum.net](https://edge.datum.net/).
+- **Scales with the network.** Each new ALB location adds Envoy capacity close to the users it serves, and Datum adds proxies within a location as traffic grows. You don't size, place or scale a load balancer yourself.
+- **Configured centrally.** You declare an ALB once, in your project. Datum's network services operator turns your resources into Gateway API resources, and Envoy Gateway pushes the resulting configuration to Envoy in every ALB location.
 
 ## Into your private network
 
@@ -95,7 +95,7 @@ Some advanced features use Envoy Gateway resources (`gateway.envoyproxy.io/v1alp
 
 | Resource | Used for | Guide |
 | --- | --- | --- |
-| `SecurityPolicy` | Basic authentication and OIDC sign-in | [Basic Auth](/alb/authentication/basic-auth), [OIDC with Google](/alb/authentication/oidc-google), [Auth0](/alb/authentication/oidc-auth0) |
+| `SecurityPolicy` | Basic Auth, API keys, JWT, OIDC sign-in, authorization rules, and CORS | [Authentication](/alb/authentication/overview) |
 | `Backend` and `BackendTrafficPolicy` | Failover between a primary and a fallback origin | [Load balancer failover](/alb/configuration/failover) |
 
 Because these are standard Envoy Gateway and Gateway API resources, the upstream [Envoy Gateway documentation](https://gateway.envoyproxy.io/docs/) is a useful reference. Not every upstream feature is available on Datum, so start from the Datum guides.

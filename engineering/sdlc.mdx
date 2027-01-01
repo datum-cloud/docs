@@ -1,0 +1,106 @@
+---
+title: "Software development lifecycle"
+description: "How Datum plans, designs, tests, releases, and operates software: when to build an API, which tests to write, the tools we use, how releases move, and what to observe."
+sidebarTitle: "Software development lifecycle"
+---
+
+Everything we ship moves through the same five phases. How much rigor each phase gets scales with the size and blast radius of the change.
+
+| Phase | What happens | Section |
+| --- | --- | --- |
+| Plan | An idea becomes a scoped GitHub issue | [Plan](#plan) |
+| Design | You decide the shape of the API and the system before code | [Design](#design-and-apis) |
+| Implement | Code, tests, and review in a pull request | [Implement and test](#implement-and-test) |
+| Release | A merged change reaches staging, then production | [Release](#release) |
+| Operate | You watch the change and feed what you learn back to planning | [Observe and operate](#observe-and-operate) |
+
+## Plan
+
+Every change starts as a GitHub issue that describes the problem. A pull request **must** link an issue that already exists from planning. See [Why every pull request needs an issue](/engineering/pull-requests-need-issues).
+
+Ideas that are not yet scoped start in [GitHub Discussions](https://github.com/orgs/datum-cloud/discussions). Once an idea has a problem statement and an owner, it becomes an issue.
+
+## Design and APIs
+
+Design stays proportional to blast radius. A discussion on the issue is often enough. Write a design document when a change does any of the following:
+
+- Touches more than one component.
+- Introduces a new API, resource type, or external dependency.
+- Is hard to reverse once shipped.
+
+Get eyes on the design before you write code. Arguing about an approach on paper is cheaper than unwinding it after the pull request merges.
+
+### When do I need an API?
+
+Datum's platform is built on the Kubernetes API model, so most new surface is a resource, not an endpoint. Work through these questions in order:
+
+1. **Does a consumer need to ask for something and then have it kept true over time?** Model it as a resource with a desired state and a status. Do not add an imperative endpoint for each step.
+2. **Can the resource be stored and served as plain create, read, update, and delete?** Register a custom resource definition (CRD) against the existing API server. This is the default.
+3. **Is the result computed or fetched from another data store on each request, so it is never stored?** Only then build an aggregated API server. It costs more to run and to change, so treat it as the exception.
+4. **Does anything have to keep reality matching the resource, such as cleanup before delete, or reacting to other resources?** Add a controller. A request that does its work and returns a result is a normal handler and needs no controller.
+
+Design the API for intent, not mechanism. A resource captures what the consumer wants, not the steps you take today to deliver it. If the implementation underneath changed completely, consumers should not have to change anything.
+
+Conventions that apply to every resource:
+
+- Report status as conditions, each with `type`, `status`, `reason`, `message`, and `lastTransitionTime`.
+- Report `observedGeneration`, so a consumer can tell "processed my latest change" from "has not got to it yet".
+- Validate and default on the server, so the portal, the CLI, and every other client behave the same.
+- Paginate large collections with a continue token, not an offset.
+- Mark a new API version as alpha (`v1alpha1`). Moving to beta (`v1beta1`) is a deliberate commitment to a settled shape, with a conversion path for any later breaking change.
+- Deprecate a field before you remove it, name its replacement, and keep it working for a stated number of releases.
+
+## Implement and test
+
+Work in a feature branch off the default branch. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`), so history and changelogs can be generated. Keep each pull request to one issue and one logical change. Every change to production code goes through review before it merges.
+
+### Which tests to write
+
+| Test | Question it answers | Runs against | Where it lives |
+| --- | --- | --- | --- |
+| Unit | Does this function or reconciler do the right thing for this input? | In-memory fakes, no cluster | The service's own repository |
+| Integration | Does this service behave correctly against a real API server? | A local API server (for example envtest) or a local kind cluster | The service's own repository, run before merge |
+| End-to-end | Did the deployment wire several services together correctly? | A deployed environment | The repository that owns the deployment |
+
+Rules of thumb:
+
+- **Prefer a fake over a real dependency for unit tests.** Test controller and API server logic against an in-memory client. It is fast enough to run on every push.
+- **Test a single service's API contract in that service's repository, before merge.** Do not wait for a deployed environment to find a contract bug.
+- **Keep end-to-end tests for what only a deployment can show.** A test belongs in the deployment repository only if it spans at least two services, asserts deployment wiring, or checks live health. We write these with [Chainsaw](https://kyverno.github.io/chainsaw/).
+- **Do not use end-to-end tests to detect an outage quickly.** Alerting does that. End-to-end tests run on a schedule.
+- **A skip needs an environment reason.** Skip a test when the environment lacks a prerequisite, such as a credential. Never skip a test because it is flaky. Fix it or delete it.
+- **A failing check blocks the merge.** If people routinely override a check, fix the check or remove it.
+
+### Tooling we commonly use
+
+| Area | Tools |
+| --- | --- |
+| Source and review | GitHub issues and pull requests, GitHub Actions, Conventional Commits |
+| APIs and controllers | Kubernetes API machinery, CRDs, aggregated API servers |
+| Testing | Go tests, envtest, kind, Chainsaw |
+| Deployment | Kustomize, Flux, Helm, Pulumi for cloud resources |
+| Task running | Task (`Taskfile.yaml`) |
+| Dependency updates | Renovate |
+| Observability | OpenTelemetry, VictoriaMetrics, Alertmanager, Grafana |
+
+## Release
+
+Merging to the default branch deploys to staging only. Production moves later, on a semantic version tag and GitHub Release that you cut deliberately. This split gives every change a soak in staging before it reaches production.
+
+- **Staging first.** Put new or changed configuration in staging, confirm it reconciles and behaves, then promote it.
+- **Component releases do not move production on their own.** A component publishes a versioned artifact. Production changes when the deployment repository bumps the pinned version.
+- **Schedule the exceptional.** Most releases are automated and need no announcement. A change that is hard to automate, or large enough that you would announce it in chat, is a calendar event. See [change management](https://www.datum.net/handbook/build/change).
+- **Plan the rollout before you start it.** Know which panel should move and by roughly how much. Prefer a gradual rollout, such as one region first, when the blast radius justifies it. Agree the rollback trigger in advance, not mid-incident.
+
+## Observe and operate
+
+Shipping is not the end of the lifecycle. A service in production needs four things:
+
+- **Metrics.** Request rate, error rate, latency, and resource use, exported with OpenTelemetry.
+- **Logs.** Structured, so they can be queried and correlated with the request or resource that produced them.
+- **Alerts.** Defined against the metrics that matter for the service's tier. An alert with no owner is noise.
+- **Dashboards.** Generated from committed source such as Jsonnet, never hand-edited in the Grafana UI. A dashboard change is a pull request.
+
+How much of this a service needs depends on its tier. See [production readiness](https://www.datum.net/handbook/build/production-readiness) and [service tiers](https://www.datum.net/handbook/build/service-tiers). For incidents, see the [incident handbook](https://www.datum.net/handbook/build/incidents).
+
+What you learn in production feeds the next round of planning: file an issue for each follow-up, gap, and deferred decision.

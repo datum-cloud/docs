@@ -1,6 +1,6 @@
 ---
 title: "Platform API"
-description: "Datum's platform and its API are built on Kubernetes, and every resource is a native Kubernetes construct. Learn how datumctl, kubectl and your other tools talk to it, and how controllers turn your resources into DNS, Envoy, networks and Compute in every location."
+description: "Datum's platform and its API are built on Kubernetes, and every resource is a native Kubernetes construct. Learn how datumctl, kubectl and your other tools talk to it, and how controllers turn your resources into DNS, Envoy, networks and Compute in the locations that serve them."
 sidebarTitle: "Platform API"
 ---
 
@@ -31,7 +31,7 @@ flowchart TB
     DNC["DNS controllers<br/>zones · records"]
   end
 
-  subgraph cells["④ Cells in every Datum location"]
+  subgraph cells["④ Cells in Datum locations"]
     ENV["Envoy Gateway → Envoy<br/>ALB"]
     GAL["Galactic<br/>gVPC networks"]
     KATA["kata-provider → Kata VMs<br/>general-purpose Instances"]
@@ -69,7 +69,7 @@ flowchart TB
 1. **One API.** Every tool talks to the same Kubernetes API server at `api.datum.net`. It handles discovery, schemas, authentication, authorization, admission policy and audit logging for every request.
 2. **Your resources live in a project.** Organizations and projects each get their own control plane. Your `HTTPProxy`, `Workload`, `Network` and `DNSZone` resources live in your project's control plane, isolated from every other project.
 3. **Controllers watch your resources.** Each product has controllers that watch for changes to its resources, such as the [network services operator](https://github.com/datum-cloud/network-services-operator) for networks and load balancers.
-4. **Controllers make it real in every location.** Controllers reconcile your resources into the clusters that run Datum's data plane in each location. That's where Envoy, Galactic, DNS servers and your Compute Instances actually run.
+4. **Controllers make it real in the locations that serve it.** Controllers reconcile your resources into the clusters that run Datum's data plane in those locations. That's where Envoy, Galactic, DNS servers and your Compute Instances actually run.
 5. **Status flows back.** What happened in each location is written back to your resource's status, which is what `datumctl get` and the [Cloud Portal](https://cloud.datum.net) show you.
 
 ## Datum's control plane: Milo
@@ -107,7 +107,7 @@ To see every resource type your project offers, run `datumctl api-resources`. To
 
 Each product is a set of resources plus the controllers that reconcile them. Controllers watch your project's control plane, and act in the clusters that run each Datum location:
 
-| You create | Controllers | What runs in each location |
+| You create | Controllers | What runs in the locations that serve it |
 | --- | --- | --- |
 | `HTTPProxy`, `TrafficProtectionPolicy` | [network services operator](https://github.com/datum-cloud/network-services-operator) and [Envoy Gateway](https://gateway.envoyproxy.io/) | [Envoy](/platform/envoy), as your [ALB](/alb/overview) |
 | `NetworkLoadBalancer`, `NetworkLoadBalancerRoute` | network services operator and [Galactic](/platform/galactic) | Public IPv6 addresses and health-checked forwarding to your Instances, as your [NLB](/nlb/overview) |
