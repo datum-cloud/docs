@@ -35,16 +35,16 @@ To ask for a higher quota, contact [Datum support](mailto:support@datum.net).
 | --- | --- |
 | Listeners for each NLB | 16 |
 | Address requests for each NLB | 16 |
-| Address requests for each listener | 1 in early access |
-| Ports for each listener | 1. Port ranges aren't available in early access. |
+| Address requests for each listener | 1 |
+| Ports for each listener | 1. Port ranges aren't available. |
 | Locations listed in an address request's `locations.names` | 64 |
 | Routes serving each listener | 1. Other routes on the listener report `Superseded`. |
 | Listeners for each route (`parentRefs`) | 16 |
-| Backends for each route | 1 in early access |
+| Backends for each route | 1 |
 | Routes for each network service port, across all NLBs | 1. Other routes report `BackendClaimConflict`. |
 | Ports for each network service | 16 |
 | UDP payload for each datagram | 1392 bytes. Larger datagrams are fragmented and dropped. |
-| Locations with NLB addresses | `us-central-1`, `us-east-1`, `us-west-1` in early access |
+| Locations with NLB addresses | `us-central-1`, `us-east-1`, `us-west-1` |
 
 Health check timing is fixed. See [Health checks](/nlb/health-checks).
 

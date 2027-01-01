@@ -31,7 +31,7 @@ The examples use NGINX syntax. The same approach applies to Apache httpd, Caddy,
   - Troubleshooting
   - The results of the live tests behind this guide
 
-  Its sections use the same headings as this guide. The tests ran on October 28, 2026, against preview APIs, so recheck edge cases before you rely on them.
+  Its sections use the same headings as this guide. The tests ran on October 28, 2026, and Datum's APIs can change, so recheck edge cases before you rely on them.
 </Info>
 
 This guide covers:
@@ -42,7 +42,7 @@ This guide covers:
 - [Verifying the migration](#verify-the-migration)
 
 <Note>
-  Compute is in preview, and its `v1alpha` APIs can change. Compute turns on for a project the first time you run a `datumctl compute` command there.
+  Compute turns on for a project the first time you run a `datumctl compute` command there.
 </Note>
 
 ## Before you begin
@@ -693,7 +693,7 @@ app-default-us-central-1-0   app        us-central-1   fd20:0:4d::3:0:0/96   san
 
 The gateway connects to the address before the `/96`, in square brackets, such as `fastcgi_pass [fd20:0:4d::3:0:0]:9000;`. Keep the following points in mind:
 
-- Private DNS names aren't available in the preview, so pass the app Instances' addresses to the gateway in environment variables or a ConfigMap.
+- Each app Instance has a stable [private DNS name](/compute/private-dns), such as `app-default-us-central-1-0.instances.datum.internal`. Pass the app Instances' names or addresses to the gateway in environment variables or a ConfigMap.
 - Addresses can change when Instances are replaced. To keep them, see [Keep addresses after scale-down](/galactic-vpc/configuration#keep-addresses-after-scale-down).
 - Networks don't filter traffic between Instances yet. Any Instance on the network can reach your FastCGI or uWSGI port, so put these two workloads on a network of their own.
 

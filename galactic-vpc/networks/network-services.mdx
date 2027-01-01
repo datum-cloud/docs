@@ -6,10 +6,6 @@ description: "Give a workload's Instances a stable name and named ports on a gVP
 
 A network service gives a workload's Instances on one network a stable name and named ports. Datum keeps the service's membership current as Instances start, stop, and move between locations, and sends each request to the nearest location that has a ready Instance. Datum's [Application Load Balancer](/alb/overview) and [Network Load Balancer](/nlb/overview) reach a workload through a network service.
 
-<Note>
-  gVPC is in preview, and the `networking.datumapis.com/v1alpha` API can change.
-</Note>
-
 ## How network services work
 
 A network service is a `NetworkService` resource with two parts:

@@ -6,7 +6,7 @@ description: "Use the datumctl connect plugin to join a macOS or Linux device to
 
 The `connect` plugin for `datumctl` joins a macOS or Linux device to your project's [gVPC](/galactic-vpc/overview) networks. Applications on the device then reach workloads in the network by their private addresses, with the tools you already use. The device appears in the project as a Connector.
 
-Connect is in preview. Since `v0.1.0`, it ships a daemon written in Go that joins networks. It doesn't share or dial services, connect peer networks, or support Windows. Earlier previews shipped a daemon that shared and dialed services; see [Upgrade from an earlier preview](#upgrade-from-an-earlier-preview).
+Since `v0.1.0`, Connect ships a daemon written in Go that joins networks. It doesn't share or dial services, connect peer networks, or support Windows. Versions before `v0.1.0` shipped a daemon that shared and dialed services; see [Upgrade from an earlier version](#upgrade-from-an-earlier-version).
 
 ## Before you begin
 
@@ -149,13 +149,13 @@ Leaving works at three levels:
 
 To disconnect the device from the project, run `datumctl connect down`.
 
-## Upgrade from an earlier preview
+## Upgrade from an earlier version
 
 To upgrade, run `datumctl plugin upgrade connect`. When the plugin and the installed daemon come from different releases, the plugin upgrades the daemon the next time you run `join`, `up`, or `install`. The service keeps its name and state, the device keeps its Connector key, and a credentials file stays in use. An upgrade briefly interrupts active connections, and restores the previous service if the new daemon doesn't start.
 
 The earlier daemon's shared services, dials, and peer networks aren't carried over. Its joined networks report that they need approval until you run `datumctl connect join NETWORK` for each. The first of these joins installs the new network helper.
 
-A system service that an earlier preview installed isn't upgraded. Remove it, then run `up`:
+A system service that an earlier version installed isn't upgraded. Remove it, then run `up`:
 
 ```bash
 sudo datumctl connect daemon uninstall --system

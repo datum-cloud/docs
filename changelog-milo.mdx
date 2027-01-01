@@ -5,6 +5,39 @@ rss: true
 noindex: true
 ---
 
+<Update label="December 31, 2026" description="Platform" tags={["Fix"]}>
+  ## GraphQL reads report failures
+
+  The graphql-gateway [v0.12.0](https://github.com/milo-os/graphql-gateway/releases/tag/v0.12.0) release fixes several reads, taking effect once it's deployed. Eleven queries return an error with a code when Milo refuses or fails a request, instead of an empty list or null. Organization search returns every match when paging. A page can be short or empty and still carry a token, so page until no token is left. Organization owners can read their organization's members and invitations.
+
+  The release also adds `deletionTimestamp` to `Organization` and `User`, so a portal can show that one is being deleted.
+
+  Details: [Report failed reads instead of empty results](https://github.com/milo-os/graphql-gateway/pull/193) (#193), [Return every organization match when paging](https://github.com/milo-os/graphql-gateway/pull/194) (#194), [graphql-gateway v0.12.0 release](https://github.com/milo-os/graphql-gateway/releases/tag/v0.12.0)
+</Update>
+
+<Update label="December 30, 2026" description="Identity and access" tags={["Fix"]}>
+  ## Edited policy bindings remove old access
+
+  The openfga-provider [v0.7.25](https://github.com/milo-os/openfga-provider/releases/tag/v0.7.25) release makes removing a person from a PolicyBinding take their access away, once it's deployed. Before, a subject edited out of a binding kept the permission.
+
+  The upgrade itself removes nothing. The first edit of any binding on a target, or the deletion of an edited one, compares the whole target. That also removes access left over from earlier edits and access held only by bindings that no longer pass validation. Check for bindings that aren't Ready before you upgrade.
+
+  Details: [openfga-provider v0.7.25 release](https://github.com/milo-os/openfga-provider/releases/tag/v0.7.25)
+</Update>
+
+<Update label="December 30, 2026" description="Platform" tags={["Improved"]}>
+  ## Patch keeps secrets out of chat
+
+  The assistant [v0.0.18](https://github.com/milo-os/assistant/releases/tag/v0.0.18) release changes four things in Patch, taking effect once it's deployed:
+
+  - **Secrets stay out:** Patch shows a Secret's keys without its values, and sends you to the project's Secrets page to add or change one.
+  - **Chat rate limit:** One person can start up to 300 chat turns a minute by default, set with `CHAT_RATE_LIMIT` and `CHAT_RATE_LIMIT_WINDOW`. Over the limit, Patch returns a 429 with `Retry-After`.
+  - **Fuller history:** Interrupted and failed turns are kept, and every conversation is listed instead of only the newest 100.
+  - **Confirmed sends:** Patch sends feedback and security reports only after a plain yes to the exact text it showed. A yes worded differently, or in another language, isn't accepted.
+
+  Details: [Send Secret changes to the portal page](https://github.com/milo-os/assistant/pull/252) (#252), [Limit how often one person can start a Patch chat turn](https://github.com/milo-os/assistant/pull/225) (#225), [Send feedback and security reports only after a yes to the exact text](https://github.com/milo-os/assistant/pull/231) (#231)
+</Update>
+
 <Update label="December 27, 2026" description="Platform" tags={["Improved"]}>
   ## GraphQL query limits and a hidden schema
 
