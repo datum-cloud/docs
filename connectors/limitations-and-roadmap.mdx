@@ -17,3 +17,7 @@ For what Datum is building next across the platform, see the [Platform roadmap](
 <Note>
   Plans can change. This list isn't a commitment to deliver any feature or to meet any timeline.
 </Note>
+
+## Current limitations
+
+- **Custom private DNS zones on joined devices:** When a device joins a network, only names under `datum.internal` go to the network's resolver automatically. Names in your own [private DNS zones](/domain-dns/private-dns) still resolve if you query the resolver directly. See [Reach workloads by name](/connectors/join-networks#reach-workloads-by-name).

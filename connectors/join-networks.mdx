@@ -68,7 +68,7 @@ The attachment uses IPv6 inside the network. The network's firewall rules still 
 
 ### Reach workloads by name
 
-A joined device can use the network's [private DNS](/domain-dns/private-dns). Names in the network's private zones go to the network's resolver through the tunnel, and every other name keeps using the device's own DNS. The first join's approval lists the domains, and `datumctl connect status` shows the resolver and domain for each network.
+A joined device can use the network's [private DNS](/domain-dns/private-dns). Names under `datum.internal` go to the network's resolver through the tunnel, and every other name keeps using the device's own DNS. To look up a name in a private zone you created, query the resolver directly with `dig`, as shown later in this section. The first join's approval lists the domains, and `datumctl connect status` shows the resolver and domain for each network.
 
 On Linux with systemd-resolved, the network helper sets this up on the tunnel interface when you join, and removes it when you leave. It doesn't edit `/etc/resolv.conf`. Reach a workload by its private name:
 
@@ -89,10 +89,6 @@ datumctl connect join NETWORK --project PROJECT
 ```
 
 The daemon reconnects with private DNS once the approval covers the resolver.
-
-<Note>
-  Private DNS reaches a joined device only when the network has a workload attached. A network with no workload doesn't serve private DNS to joined devices yet.
-</Note>
 
 The daemon attaches its joined networks again after it restarts or the project resumes.
 
