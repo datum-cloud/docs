@@ -1,54 +1,65 @@
 ---
 title: "Roadmap"
-description: "What Datum offers today, what is in preview, and where to follow and influence what comes next."
+description: "Where to find Datum's public roadmap, monthly releases, and changelog, and how to influence what comes next."
 ---
 
-Datum is still being built. We are building a public cloud that is free during public beta, with usage-based [pricing](https://www.datum.net/pricing), and working closely with design partners on managed cloud and BYOC approaches. This page summarizes where each product stands.
+Datum is in public beta, and it's free to use while the beta lasts. Every feature on the platform is in the same beta. Datum doesn't publish uptime commitments yet, and most Datum APIs are still alpha versions, such as `v1alpha` and `v1alpha1`, so they can change. For what usage will cost after the beta, see [pricing](https://www.datum.net/pricing).
 
-## Available today
+## Follow what we're building
 
-Our public cloud is opinionated, but powered by key partners. We call these our "house brand" services:
+<CardGroup cols={3}>
+  <Card title="Roadmap" icon="map" href="https://www.datum.net/roadmap">
+    Our official public roadmap: what we're building, planning, and considering next.
+  </Card>
 
-- **[Application Load Balancer](/alb/overview):** an [Envoy](/platform/envoy) edge proxy and AI gateway, with a built-in [web application firewall](/alb/configuration/waf).
-- **[Connectors](/connectors/overview):** a way to orchestrate connections, starting with QUIC tunnels powered by [Iroh](/platform/iroh-relays).
-- **[Domains and DNS](/domain-dns/overview):** domain tracking and verification, plus global authoritative DNS.
-- **Essentials:** [metrics export](/operations/metrics-export), [activity logs](/operations/activity-logs), [secrets](/operations/secrets), and team collaboration.
+  <Card title="Releases" icon="calendar" href="https://www.datum.net/releases">
+    Key features, bundled into a named release each month.
+  </Card>
 
-## In preview
+  <Card title="Changelog" icon="list" href="https://www.datum.net/changelog">
+    Everything that has shipped, newest first.
+  </Card>
+</CardGroup>
+
+### How monthly releases work
+
+We ship improvements all the time, and the [changelog](https://www.datum.net/changelog) records them as they land. We plan key features in monthly cycles and bundle them into a [release](https://www.datum.net/releases). Each release is named after an innovative or interesting person, such as "Lovelace" for November 2026.
+
+Each release matches a [GitHub milestone](https://github.com/datum-cloud/enhancements/milestones), where you can see the work planned for that month.
+
+## Features on the platform
 
 - **[Compute](/compute/overview):** isolated Instances that run container images or fast-starting [MicroVMs](/compute/runtimes/microvm) in Datum locations.
-- **[Network Load Balancer](/nlb/overview):** public TCP and UDP ports for your Instances, over IPv6 and, on request, IPv4, in early access.
 - **[gVPC](/galactic-vpc/overview):** private IPv6 networks for your Instances that span every location they run in, on Datum's [SRv6](/platform/segment-routing) backbone.
+- **[Application Load Balancer](/alb/overview):** an [Envoy](/platform/envoy) edge proxy for websites, APIs, and AI and agent traffic, with a built-in [web application firewall](/alb/configuration/waf).
+- **[Network Load Balancer](/nlb/overview):** public TCP and UDP ports for your Instances, over IPv6 and, on request, IPv4.
+- **[Connectors](/connectors/overview):** a way to orchestrate connections, starting with QUIC tunnels powered by [Iroh](/platform/iroh-relays).
+- **[Domains and DNS](/domain-dns/overview):** domain tracking and verification, global authoritative DNS, and [Private DNS](/domain-dns/private-dns) for your gVPC networks.
+- **Essentials:** [metrics export](/operations/metrics-export), [activity logs](/operations/activity-logs), [secrets](/operations/secrets), and team collaboration.
 
-## What we're working on
+Alongside the public cloud, we work closely with design partners on managed cloud and BYOC approaches.
 
-- **More Connectors:** developer options such as Tailscale tailnets and WireGuard VPNs, and telco options such as AWS Direct Connect, Equinix Fabric, and Megaport onramps.
-- **vMMR:** a virtual "meet me room" for interacting with diverse connections.
-- **Networking for Instances:** firewall rules and private DNS. See [gVPC planned capabilities](/galactic-vpc/limitations-and-roadmap#planned-capabilities).
+### Current limitations
 
-## Product roadmaps
+To see what a feature doesn't support yet, check its limitations page:
 
-Each product has its own limitations and roadmap page:
-
-- [gVPC](/galactic-vpc/limitations-and-roadmap)
 - [Compute](/compute/limitations-and-roadmap)
+- [gVPC](/galactic-vpc/limitations-and-roadmap)
 - [Application Load Balancer](/alb/limitations-and-roadmap)
 - [Network Load Balancer](/nlb/limitations-and-roadmap)
 - [Connectors](/connectors/limitations-and-roadmap)
 - [Domains and DNS](/domain-dns/limitations-and-roadmap)
 
-## Follow along and get involved
+## Influence the roadmap
 
-To see what has already shipped, read the [changelog](https://www.datum.net/changelog).
-
-The best place to track our roadmap is our [website and milestones](https://www.datum.net/roadmap/). To suggest a feature, visit our [GitHub discussions](https://github.com/orgs/datum-cloud/discussions/categories/feature-requests). For more ways to take part, see [Get involved](/get-involved).
+To suggest a feature, start a [GitHub discussion](https://github.com/orgs/datum-cloud/discussions/categories/feature-requests). For more ways to take part, see [Get involved](/get-involved).
 
 ### Enhancement proposals
 
 Datum designs major changes in the open, in the [datum-cloud/enhancements](https://github.com/datum-cloud/enhancements) repository on GitHub. It holds proposals for significant architectural changes, cross-cutting work such as security and performance, and long-term roadmap items that span several releases. Each proposal starts as an issue, is refined with maintainers and the community, and becomes an enhancement document. Proposals move from `Backlog` to `In Progress` to `Completed`.
 
-To follow the design behind what's coming, browse the [open enhancements](https://github.com/datum-cloud/enhancements/issues). To propose one of your own, open a new issue there. For smaller ideas and feature requests, use [GitHub discussions](https://github.com/orgs/datum-cloud/discussions/categories/feature-requests) instead.
+To follow the design behind what's coming, browse the [open enhancements](https://github.com/datum-cloud/enhancements/issues). To propose one of your own, open a new issue there.
 
 <Note>
-  Plans can change. This page isn't a commitment to deliver any feature or to meet any timeline.
+  Plans can change. The roadmap isn't a commitment to deliver any feature or to meet any timeline.
 </Note>
