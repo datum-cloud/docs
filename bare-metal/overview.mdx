@@ -1,0 +1,151 @@
+---
+title: "Bare metal"
+sidebarTitle: "Overview"
+description: "Run dedicated physical servers in your Datum Cloud project. Get a machine, install an operating system, control its power, and release it."
+keywords: ["bare metal", "machines", "dedicated servers", "operating system install", "Redfish"]
+---
+
+Datum bare metal gives your project dedicated physical servers. You can install an operating system, turn a server on and off, and see its hardware from the [Cloud Portal](https://cloud.datum.net). This page explains how to get a machine, what you can do with it today, and what's planned.
+
+If you want to run a container without managing a server, use [Compute](/compute/overview) instead.
+
+<Note>
+  Features and the `metal.datumapis.com` API can change. See [Available and planned features](#available-and-planned-features).
+</Note>
+
+## Key concepts
+
+| Concept | Description |
+| --- | --- |
+| Machine | The resource in your project that represents one physical server. While your machine holds a server, no other customer uses it. |
+| Hardware profile | The hardware you ask for, such as the processor, memory, and storage. |
+| Location | The Datum location where the server runs. See [Locations](/locations). |
+| Image | An operating system that you can install on a machine. |
+| Installation | One request to install an image on a machine, with its progress and result. |
+
+## Get a machine
+
+Datum assigns hardware to each project, so talk to us before you create your first machine.
+
+<Steps>
+  <Step title="Tell us what you need">
+    [Contact Datum](https://www.datum.net/contact) with the hardware, the number of servers, and the location you want.
+  </Step>
+  <Step title="Open Machines">
+    In the [Cloud Portal](https://cloud.datum.net), open your project and select **Machines** under **Build**. If Datum has already set up machines for you, they're in the list, and you can skip the next step.
+  </Step>
+  <Step title="Deploy a machine">
+    Select **Deploy machine**, choose a hardware profile and location, and enter a name. The list includes only the hardware available to your project.
+  </Step>
+  <Step title="Wait for a server">
+    Creating a machine doesn't reserve hardware. The machine shows **Waiting for capacity** or **Pending** until a server is assigned to it.
+  </Step>
+</Steps>
+
+To see the server's processor, memory, drives, and network ports, select the machine's name.
+
+## Install an operating system
+
+A new machine has no operating system. You can install one from the Cloud Portal or with `datumctl`.
+
+<Warning>
+  Installing or reinstalling an operating system erases the machine's boot disk. Other drives are left as they are.
+</Warning>
+
+<Tabs>
+  <Tab title="Cloud Portal">
+    1. Open the machine and select **Install operating system**.
+    2. Choose an image.
+    3. If the image supports SSH login, paste one to five SSH public keys, one on each line. Paste the public key, never the private key.
+    4. Check which disk is erased, and then confirm.
+
+    The machine's page shows each step of the install. When it finishes, the page shows the `ssh` command to log in with, if the server's address is known.
+  </Tab>
+  <Tab title="datumctl">
+    Install the `metal` plugin, and then list the images available to your project:
+
+    ```bash
+    datumctl plugin install metal
+    datumctl metal images list
+    ```
+
+    To install an image and wait for the result, run the following command:
+
+    ```bash
+    datumctl metal install MACHINE_NAME --image IMAGE_NAME --ssh-key ~/.ssh/id_ed25519.pub --wait
+    ```
+
+    Replace `MACHINE_NAME` with the name of your machine and `IMAGE_NAME` with a name from the image list. The command shows the plan and asks you to type the machine's name before it starts.
+
+    To check an install later, run the following commands:
+
+    ```bash
+    datumctl metal installations list
+    datumctl metal installations describe INSTALLATION_NAME
+    ```
+  </Tab>
+</Tabs>
+
+### Images without SSH login
+
+Some images, such as Talos Linux, don't use SSH keys. The Cloud Portal doesn't ask for a key when you choose one. In `datumctl`, use `--no-ssh-key` instead of `--ssh-key`. After the install, manage the server with that operating system's own tools.
+
+### Reinstall
+
+To replace the operating system, select **Reinstall** on the machine's page, or run the following command:
+
+```bash
+datumctl metal reinstall MACHINE_NAME --image IMAGE_NAME --ssh-key ~/.ssh/id_ed25519.pub
+```
+
+A reinstalled server has a new SSH identity, so your SSH client may warn you that the host key changed. To remove the old key, run `ssh-keygen -R SERVER_ADDRESS`.
+
+## Control power
+
+Open the machine and use the **Power** menu:
+
+- **Power on** and **Power off** set the state the server should stay in.
+- **Restart** is available while the server is on.
+
+Power control depends on the hardware assigned to your project. If you don't see the **Power** menu, contact [Datum support](mailto:support@datum.net).
+
+## Network
+
+The machine's page lists each network port that the server reports, with its speed, MAC address, attached network, and IP addresses.
+
+An operating system install doesn't set up bonds or VLANs. Configure them in the operating system after the install. For questions about addresses, VLANs, or using your own IP space, talk to your Datum contact before you install.
+
+## Release a machine
+
+When you no longer need a machine, open it, select **More**, and then select **Release**.
+
+<Warning>
+  Releasing a machine erases all of its drives, and you can't undo it. Copy anything you need to keep first.
+</Warning>
+
+The machine shows **Releasing** while its drives are erased. When that finishes, the machine disappears from your project.
+
+## Available and planned features
+
+| Feature | Status |
+| --- | --- |
+| See your machines and their hardware in the Cloud Portal | Available |
+| Install and reinstall an operating system from the Cloud Portal | Available |
+| Install and reinstall an operating system with `datumctl` | Available |
+| Power on, power off, and restart from the Cloud Portal | Available |
+| Release a machine, with its drives erased | Available |
+| Power draw and fan speed metrics | Planned |
+| Secure access to a server's management controller (BMC) with Redfish tools, without exposing it to the internet | Planned |
+| One-time network boot, so you can use your own PXE service | Planned |
+| Manage servers that Datum doesn't own, including hardware outside Datum facilities | Planned |
+
+To follow the planned work, see the [bare metal enhancement](https://github.com/datum-cloud/enhancements/issues/912) on GitHub.
+
+<Note>
+  Plans can change. This list isn't a commitment to deliver any feature or to meet any timeline.
+</Note>
+
+## Get help
+
+- **More machines or different hardware:** [contact Datum](https://www.datum.net/contact).
+- **A problem with a machine or an install:** email [support@datum.net](mailto:support@datum.net) with your project ID, the machine's name, and the installation's name if you have it.

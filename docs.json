@@ -145,6 +145,12 @@
                 "expanded": false
               },
               {
+                "group": "Bare metal",
+                "pages": [
+                  "bare-metal/overview"
+                ]
+              },
+              {
                 "group": "ALB",
                 "pages": [
                   "alb/overview",
