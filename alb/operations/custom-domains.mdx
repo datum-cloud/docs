@@ -63,6 +63,8 @@ Once ownership is proven, whether Datum can write the DNS record depends on who 
 
 If Datum runs the domain's DNS, the record appears on its own. To point the domain's apex and other subdomains at the load balancer too, see [Point a domain at a load balancer](/domain-dns/point-to-alb). If it does not, `describe` says so — and that is a normal arrangement, not a fault. Create a CNAME to the generated hostname at your own provider and you are done.
 
+When the hostname has a DNS zone of its own in Datum, such as a zone for `app.example.com` next to the one for `example.com`, Datum writes the record in that zone. If that zone already has an `A`, `AAAA`, `ALIAS` or `CNAME` record of yours at its top, Datum leaves it as it is and reports a conflict that names the record. To clear it, delete the record so Datum can write its own, or replace it with an `ALIAS` to the generated hostname. An `ALIAS` that already points at the generated hostname is not a conflict. After you delete the record, Datum can take up to 5 minutes to write its own.
+
 <Warning>
 Moving a domain's nameservers to Datum moves **all** of its DNS, not just this hostname. Anything else answered by your current provider needs to exist in the new zone first, or it stops resolving. This is the step that causes outages.
 </Warning>
