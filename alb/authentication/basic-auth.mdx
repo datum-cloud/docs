@@ -36,11 +36,15 @@ To protect a load balancer, pass one or more users, and give their password on s
 
 To admit several users, repeat `--user`, as in `--user admin --user editor`. They all share the one password. Each `alb auth set` replaces the whole user list, so pass every user each time. To check a change without applying it, add `--dry-run`.
 
-`alb auth set` creates a Secret named `ALB_NAME-basic-auth` and a `SecurityPolicy` named `ALB_NAME` that targets the load balancer's **Gateway**, so it covers every route.
+`alb auth set` creates a Secret named `ALB_NAME-basic-auth` and a `SecurityPolicy` named `ALB_NAME` that targets the load balancer's **route**, so it covers every path the load balancer serves, over HTTP and HTTPS. It doesn't cover a route you add yourself, as in [Different authentication per path](/alb/authentication/per-path).
 
 <Warning>
-  A `SecurityPolicy` that targets one of the load balancer's **routes** replaces the Gateway's policy for that route. If you add any route-level policy, even one with only CORS, Basic Auth from `alb auth set` stops applying to that route, and `datumctl alb describe` still shows it as enabled. To combine Basic Auth with anything else, use a [manifest](#set-up-basic-auth-with-a-securitypolicy) and put every setting in one route-level policy.
+  A route takes one `SecurityPolicy`. If you apply another policy to the load balancer's route after `alb auth set`, even one with only CORS, the newer policy is rejected as `Conflicted` and doesn't apply. To combine Basic Auth with anything else, run `alb auth unset`, then use a [manifest](#set-up-basic-auth-with-a-securitypolicy) and put every setting in one policy.
 </Warning>
+
+<Note>
+  Basic Auth turned on in the portal, or with an earlier version of the `alb` plugin, targets the load balancer's **Gateway** instead. It covers every route that has no policy of its own, and a route's own policy replaces it for that route. It also answers the certificate check for a custom hostname with `401`, so Datum can't issue or renew that hostname's certificate. Running `alb auth set` again changes the users but leaves the policy on the Gateway. To move it to the route, run `datumctl alb auth unset ALB_NAME`, then `alb auth set` again. The load balancer isn't protected between the two commands. To see which one a policy targets, run `datumctl get securitypolicy ALB_NAME -o yaml` and check `targetRefs`.
+</Note>
 
 To see which usernames are allowed, run the following command:
 
@@ -48,7 +52,7 @@ To see which usernames are allowed, run the following command:
 datumctl alb auth list ALB_NAME
 ```
 
-`datumctl alb describe ALB_NAME` also shows whether Basic Auth is on. To turn Basic Auth off, run the following command:
+`datumctl alb describe ALB_NAME` also shows whether Basic Auth is on. Both commands list every Basic Auth policy that targets the load balancer's route or Gateway, including one you applied yourself, with the rules it covers and whether it was accepted. A policy that covers the whole route or Gateway, such as the one from `alb auth set`, shows `all`. They don't list policies on routes you add yourself. To turn Basic Auth off, run the following command:
 
 ```bash
 datumctl alb auth unset ALB_NAME
@@ -78,7 +82,7 @@ Envoy picks up the change within seconds, and `alb auth list` and `alb describe`
 
 A manifest takes two resources: a Secret holding an `htpasswd` list, and a `SecurityPolicy` that points at it and at the load balancer's route. The route has the same name as the load balancer. See [Where a SecurityPolicy attaches](/alb/authentication/overview#where-a-securitypolicy-attaches).
 
-Use a manifest when you want Basic Auth together with other settings, such as CORS, in one policy, or on a single path. `datumctl alb auth list` and `datumctl alb describe` don't show Basic Auth set up this way, so don't also run `alb auth set` on the same load balancer.
+Use a manifest when you want Basic Auth together with other settings, such as CORS, in one policy, or on a single path. `datumctl alb auth list` and `datumctl alb describe` show Basic Auth set up this way too, under your policy's name. Don't also run `alb auth set` on the same load balancer: both policies target the same route, so the newer one is rejected as `Conflicted`. `alb auth set` and `alb auth unset` change only the policy named `ALB_NAME`.
 
 ### Step 1: Generate an htpasswd entry for each user
 
@@ -185,8 +189,9 @@ To remove Basic Auth set up with `datumctl alb auth set`, run `datumctl alb auth
 | Requests aren't asked for a password, and the policy shows `PendingSecret` | The policy names a Secret that doesn't exist. Requests aren't protected until it does. | Create the Secret, or fix `users.name` in the policy. Run `datumctl describe securitypolicy` to confirm `Accepted` is `True`. |
 | `401` with the right password | The entry isn't `{SHA}`, or the hash was made from a password with a trailing newline. | Regenerate the entry with `printf '%s'`, not `echo`. |
 | No sign-in prompt | The policy isn't attached, or another policy already targets the route. | Check `targetRefs`, and run `datumctl describe securitypolicy` to look for `Conflicted`. |
-| No password needed after you add CORS, JWT, or another policy | A route-level policy replaced the Gateway-level Basic Auth from `alb auth set`. | Put `basicAuth` in the route's policy, and run `alb auth unset`. |
-| `alb auth list` doesn't show your users | Basic Auth was set up with a manifest. | Read the Secret, or use `alb auth set`. |
+| No password needed after you add CORS, JWT, or another policy | A route-level policy replaced Basic Auth that targets the Gateway, from the portal or an earlier `alb` plugin. | Put `basicAuth` in the route's policy, and run `alb auth unset`. |
+| A custom hostname has no certificate, or its certificate isn't renewed, on a load balancer with Basic Auth | Basic Auth targets the Gateway, from the portal or an earlier `alb` plugin, and answers the certificate check with `401`. Running `alb auth set` again doesn't move it. | Run `datumctl alb auth unset ALB_NAME`, then `alb auth set` again. The load balancer isn't protected between the two commands. |
+| Your CORS, JWT, or other policy has no effect after `alb auth set` | Both policies target the load balancer's route, and the newer one is rejected as `Conflicted`. | Put `basicAuth` in your policy, and run `alb auth unset`. |
 
 Useful commands:
 

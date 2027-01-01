@@ -68,10 +68,10 @@ spec:
 
 A route takes **one** `SecurityPolicy`. To combine methods, such as OIDC sign-in with a claim rule and CORS, put them all in the same policy. A second policy on the same route is rejected with the condition `Conflicted`, and the first one stays in force.
 
-A policy can also target the load balancer's Gateway, which also has the load balancer's name. `datumctl alb auth set` does this. A Gateway policy covers every route that has no policy of its own. A route's own policy **replaces** the Gateway's policy for that route. The two aren't merged.
+`datumctl alb auth set` targets this route too, so its policy is the route's one policy. Basic Auth turned on in the portal, or with an earlier version of the `alb` plugin, targets the load balancer's Gateway instead, which also has the load balancer's name. A Gateway policy covers every route that has no policy of its own. A route's own policy **replaces** the Gateway's policy for that route. The two aren't merged.
 
 <Warning>
-  If you protect a load balancer with `datumctl alb auth set` and then add any route-level policy, even one with only CORS, Basic Auth stops applying to that route. `datumctl alb describe` still shows Basic Auth as enabled. Put `basicAuth` in the route's policy instead. See [Basic Auth](/alb/authentication/basic-auth).
+  If Basic Auth targets the Gateway and you add any route-level policy, even one with only CORS, Basic Auth stops applying to that route. `datumctl alb describe` still shows Basic Auth as on. Put `basicAuth` in the route's policy instead. See [Basic Auth](/alb/authentication/basic-auth).
 </Warning>
 
 The policy covers every path on the route. To protect paths differently, such as `/api` with API keys and the rest with OIDC, add a route for that path and give it its own policy. See [Different authentication per path](/alb/authentication/per-path).
@@ -112,7 +112,7 @@ JWT doesn't need a Secret: Envoy fetches your issuer's public keys, or reads the
 
 ## Check authentication
 
-`datumctl alb describe ALB_NAME` shows only Basic Auth set up by `datumctl alb auth`, and keeps showing it even when a route-level policy has replaced it. It doesn't show a `SecurityPolicy` you applied yourself, or routes you added. To see every policy in your project and whether it was accepted, run:
+`datumctl alb describe ALB_NAME` and `datumctl alb auth list ALB_NAME` show every Basic Auth policy that targets the load balancer's route or Gateway, including one you applied yourself, and whether it was accepted. A Basic Auth policy on the Gateway still shows as on when a route-level policy has replaced it. They don't show policies on routes you added, or other policies, such as API keys, JWT, OIDC, or CORS. To see every policy in your project and whether it was accepted, run:
 
 ```bash
 datumctl get securitypolicies
@@ -135,7 +135,7 @@ Authentication outcomes show up in [access logs](/alb/observability) only as res
 | --- | --- | --- |
 | Requests reach the origin without credentials, and the policy shows `PendingSecret` | A Secret the policy references doesn't exist, or its name is wrong. The policy is held back from the edge until it does. | Create the Secret, or fix the name in the policy. Requests aren't protected until `Accepted` is `True`. |
 | Every request returns `500` with OIDC | The identity provider was unreachable when the policy was applied. | Make sure the provider's discovery URL answers, then delete and reapply the policy. |
-| Requests reach the origin without credentials | The policy targets a different route, it was rejected as `Conflicted`, or a route-level policy replaced Basic Auth from `alb auth set`. | Check `targetRefs`, and run `datumctl describe securitypolicy`. Put every setting for a route in one policy. |
+| Requests reach the origin without credentials | The policy targets a different route, it was rejected as `Conflicted`, or a route-level policy replaced Basic Auth that targets the Gateway. | Check `targetRefs`, and run `datumctl describe securitypolicy`. Put every setting for a route in one policy. |
 | A redirect loop after signing in | The redirect URL doesn't match the one registered with the provider. | Make the two match exactly. |
 | A valid token gets `403` | An authorization rule doesn't match, or the token's audience isn't in `audiences`. | Decode the token and compare its claims with the policy. |
 

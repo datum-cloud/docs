@@ -233,7 +233,7 @@ read -s -p "Password: " password && echo
 printf '%s' "$password" | datumctl alb auth set APP --user admin --password-stdin
 ```
 
-The credentials can take up to a minute to take effect, and a correct password returns `401` until then. Basic authentication protects every route on the load balancer, including health routes, and webhooks that call the URL get `401`. To protect a single route, use a `SecurityPolicy`. For both methods, see [Basic authentication](/alb/authentication/basic-auth).
+The credentials can take up to a minute to take effect, and a correct password returns `401` until then. Basic authentication protects every path on the load balancer's route, including health routes, and webhooks that call the URL get `401`. It doesn't cover a route you add yourself. To protect a single route, use a `SecurityPolicy`. For both methods, see [Basic authentication](/alb/authentication/basic-auth).
 
 ## Replace Vercel-only features
 
