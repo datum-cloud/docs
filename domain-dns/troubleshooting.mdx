@@ -32,7 +32,7 @@ datumctl dns record describe example.com www
 | `Conflict` | Another record already occupies that name. | The name is usually outside the zone. Check for `www.example.com` where you meant `www`: names are relative to the zone. |
 | `Not owner` | Another record set already owns that name. `describe` names it. | Change the record through the record set that owns it, or delete that record set first. |
 
-Records that Datum manages for you, such as a zone's `SOA` and apex `NS` records and the records an [Application Load Balancer](/alb/overview) creates, change back if you edit them by hand. To see which records Datum manages, run `datumctl dns record list example.com --managed`.
+Datum manages some records for you. It refuses a change to a zone's `SOA` and apex `NS` records, and refuses deleting them unless you delete the zone. Records an [Application Load Balancer](/alb/overview) creates change back if you edit them. To see which records Datum manages, run `datumctl dns record list example.com --managed`.
 
 ## I can't create a zone for my domain
 
