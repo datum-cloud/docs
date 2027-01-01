@@ -112,7 +112,7 @@ JWT doesn't need a Secret: Envoy fetches your issuer's public keys, or reads the
 
 ## Check authentication
 
-`datumctl alb describe ALB_NAME` shows only Basic Auth set up by `datumctl alb auth`, and keeps showing it even when a route-level policy has replaced it. It doesn't show a `SecurityPolicy` you applied yourself, or routes you added. To see every policy in your project and whether it was accepted, run:
+`datumctl alb describe ALB_NAME` and `datumctl alb auth list ALB_NAME` show every Basic Auth policy that targets the load balancer's route or Gateway, including one you applied yourself, and whether it was accepted. A Basic Auth policy on the Gateway still shows as on when a route-level policy has replaced it. They don't show policies on routes you added, or other policies, such as API keys, JWT, OIDC, or CORS. To see every policy in your project and whether it was accepted, run:
 
 ```bash
 datumctl get securitypolicies

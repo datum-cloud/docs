@@ -52,7 +52,7 @@ To see which usernames are allowed, run the following command:
 datumctl alb auth list ALB_NAME
 ```
 
-`datumctl alb describe ALB_NAME` also shows whether Basic Auth is on. Both commands list every Basic Auth policy on the load balancer, including one you applied yourself, with the rules it covers (`all` for the whole load balancer) and whether it was accepted. To turn Basic Auth off, run the following command:
+`datumctl alb describe ALB_NAME` also shows whether Basic Auth is on. Both commands list every Basic Auth policy that targets the load balancer's route or Gateway, including one you applied yourself, with the rules it covers and whether it was accepted. A policy that covers the whole route or Gateway, such as the one from `alb auth set`, shows `all`. They don't list policies on routes you add yourself. To turn Basic Auth off, run the following command:
 
 ```bash
 datumctl alb auth unset ALB_NAME
