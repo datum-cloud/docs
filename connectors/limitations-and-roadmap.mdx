@@ -20,4 +20,4 @@ For what Datum is building next across the platform, see the [Platform roadmap](
 
 ## Current limitations
 
-- **Private DNS for joined devices:** Names in a network's [private DNS zones](/domain-dns/private-dns) resolve for a device that joined the network only when the network has a workload attached. A network with no workload, which is a Connect-only network, doesn't serve private DNS to joined devices yet.
+- **Custom private DNS zones on joined devices:** When a device joins a network, only names under `datum.internal` go to the network's resolver automatically. Names in your own [private DNS zones](/domain-dns/private-dns) still resolve if you query the resolver directly. See [Reach workloads by name](/connectors/join-networks#reach-workloads-by-name).
