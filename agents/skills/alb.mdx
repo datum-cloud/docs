@@ -3,7 +3,7 @@ title: "Application Load Balancer skill"
 description: "Teach agents to create and manage Datum Application Load Balancers with datumctl — hostnames, routes and origins, traffic protection, and the policies the CLI does not cover."
 ---
 
-The Application Load Balancer skill teaches agents to work with an [Application Load Balancer](/alb/overview) as a product rather than as the objects it is stored in: create one, get the hostname to point DNS at, attach custom hostnames, add routes and the origins behind them, and configure traffic protection and authentication — all through `datumctl alb`.
+The Application Load Balancer skill teaches agents to work with an [Application Load Balancer](/alb/overview) as one feature rather than as the objects it is stored in: create one, get the hostname to point DNS at, attach custom hostnames, add routes and the origins behind them, and configure traffic protection and authentication — all through `datumctl alb`.
 
 It also covers the policies the CLI does not wrap, for when you need WAF rule exclusions, rate limiting, circuit breaking or OIDC: `TrafficProtectionPolicy`, `SecurityPolicy` and `BackendTrafficPolicy`, attached via `targetRefs`.
 
@@ -42,7 +42,7 @@ datumctl alb version
 - Add routes and the origins behind them, by URL or by network service
 - Split a route across several origins by weight, drain an origin, and set the load balancing algorithm and passive health checks
 - Configure traffic protection (WAF), request headers and basic authentication
-- Raise the 15-second response limit for streams and large downloads, without breaking health checks
+- Set how long a response may run, up to an hour, for each route
 - Read access logs for one load balancer
 - Attach the advanced policies the CLI does not cover: WAF rule exclusions, rate limiting, circuit breaking, OIDC
 - Preview every change before applying it
@@ -53,7 +53,7 @@ It does not cover metrics. There is no command for request rates, latency percen
 
 ## How it relates to other Datum surfaces
 
-- **Product docs:** [Application Load Balancer](/alb/overview) — the human-facing reference for what an ALB is made of
+- **Feature docs:** [Application Load Balancer](/alb/overview) — the human-facing reference for what an ALB is made of
 - **Datum MCP:** [Datum MCP](/agents/datum-mcp) — for agents that need to read and write Datum resources during a session
 - **Datum's own assistant** — a separate surface with read-only Application Load Balancer tools of its own, entitled through the platform catalog. It answers questions about a load balancer in the portal without anything being installed; this skill is for driving `datumctl` yourself. When the skill's steps don't resolve a problem, an agent can ask it with `datumctl assistant chat "QUESTION"` instead of retrying
 - **`datumctl`:** [datumctl overview](/datumctl/overview) — the `datumctl alb` commands the skill teaches agents to use, plus `apply`, `diff` and `delete` for the advanced policies

@@ -7,7 +7,7 @@ description: "How an NLB checks each Instance over TCP, when an Instance enters 
 An NLB sends new connections only to Instances that pass its health check. Datum checks each Instance from the location that serves it, over TCP, on a fixed schedule.
 
 <Note>
-  NLBs are in early access. Health checks are TCP only, and their timing can't be changed.
+  Health checks are TCP only, and their timing can't be changed.
 </Note>
 
 ## How the check works
@@ -52,7 +52,7 @@ backends:
 
 For a TCP listener, you can leave out `healthCheck`. Datum then probes the serving port.
 
-The API also has `path`, `intervalSeconds`, `timeoutSeconds`, `healthyThreshold`, and `unhealthyThreshold` fields, and `HTTP` and `HTTPS` protocols. Early access refuses them, even when the timing fields are set to the values in the table above, so leave them out. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
+The API also has `path`, `intervalSeconds`, `timeoutSeconds`, `healthyThreshold`, and `unhealthyThreshold` fields, and `HTTP` and `HTTPS` protocols. Datum refuses them, even when the timing fields are set to the values in the table above, so leave them out. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
 
 ## Health check a UDP service
 

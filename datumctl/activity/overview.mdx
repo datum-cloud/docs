@@ -1,10 +1,10 @@
 ---
 title: "Querying activity"
 sidebarTitle: "Querying activity"
-description: "Investigate what changed, who did it, and when — using the datumctl activity command family for audit records, resource events, a merged feed, and per-resource change history."
+description: "Investigate what changed, who did it, and when with the datumctl activity command family: audit records, resource events, a merged feed, and per-resource change history."
 ---
 
-`datumctl activity` answers questions about *what has happened* in your organization or project — as opposed to `get` and `describe`, which show you the current state of a resource. Reach for it when you need to reconstruct a timeline, prove who took an action, understand why something changed, or export an immutable record for compliance.
+`datumctl activity` answers questions about *what has happened* in your organization or project. By contrast, `get` and `describe` show you the current state of a resource. Reach for `activity` when you need to reconstruct a timeline, prove who took an action, understand why something changed, or export an immutable record for compliance.
 
 The command is organized into four subcommands. Each one queries the same underlying activity service but shapes the data for a different question:
 
@@ -13,10 +13,10 @@ The command is organized into four subcommands. Each one queries the same underl
     **Use this when** you need the authoritative record of *who did what, when, to which resource*. Actions and verbs (create, update, delete) with the acting user attached.
   </Card>
   <Card title="events" icon="bell">
-    **Use this when** you want lifecycle signals a resource emitted — state changes, warnings, and notable occurrences — with extended retention.
+    **Use this when** you want lifecycle signals a resource emitted, such as state changes, warnings, and notable occurrences, with extended retention.
   </Card>
   <Card title="feed" icon="stream">
-    **Use this when** you want one merged, human-readable stream across audit, resource events, and change history — optionally streaming live.
+    **Use this when** you want one merged, human-readable stream across audit, resource events, and change history, optionally streaming live.
   </Card>
   <Card title="history" icon="clock-rotate-left">
     **Use this when** you want the change log for a single resource, including spec diffs between versions.
@@ -33,8 +33,8 @@ Start from the question you are trying to answer, then use the command in the se
 
 | The question you're asking | Reach for | Key flags |
 | --- | --- | --- |
-| *Prove who did what, when, to which resource — and export an immutable record.* (security / compliance auditor) | `activity audit` | `--user`, `--verb`, `--resource`, `-n/--namespace`, a time range, `--all-pages`, `-o json` |
-| *Something broke at 14:20 — what changed just before, and were there warnings?* (SRE / on-call responder) | `activity feed`, then `activity events`, then `activity history` | `feed --start-time now-1h`, `events --type Warning`, `history <type> <name> --diff`, `feed --watch` for live |
+| *Prove who did what, when, to which resource, and export an immutable record.* (security / compliance auditor) | `activity audit` | `--user`, `--verb`, `--resource`, `-n/--namespace`, a time range, `--all-pages`, `-o json` |
+| *Something broke at 14:20. What changed just before, and were there warnings?* (SRE / on-call responder) | `activity feed`, then `activity events`, then `activity history` | `feed --start-time now-1h`, `events --type Warning`, `history <type> <name> --diff`, `feed --watch` for live |
 | *What is happening across the project, and which changes are human vs automated?* (platform administrator) | `activity feed` | `--change-source human` / `--change-source system`, org vs. project scope |
 | *What changed on my resource, by whom, and what did it look like before?* (application developer / resource owner) | `activity history`, `activity feed` | `history <type> <name> --diff`, `feed --actor <name>` |
 | *Stream or export audit records into our logging pipeline.* (automation / SIEM integrator) | `activity audit` | `-o json`, `--all-pages` (or `--continue-after` for cursor paging) |
@@ -80,16 +80,16 @@ datumctl activity audit --limit 3
 # Or use --all-pages to fetch all results automatically.
 ```
 
-- `--all-pages` fetches every page automatically — ideal for a complete export.
+- `--all-pages` fetches every page automatically, which suits a complete export.
 - `--continue-after '<cursor>'` fetches the next page from a cursor, giving an integrator explicit control over paging.
 
 <Note>
-  `--all-pages` and `--continue-after` are mutually exclusive — pass one or the other.
+  `--all-pages` and `--continue-after` are mutually exclusive. Pass one or the other.
 </Note>
 
 ### Output
 
-The default is a compact table. Pass `-o` to get machine-readable output for [`jq`](https://jqlang.org/), JSONPath, or an ingestion pipeline; add `--no-headers` to drop the table header row.
+The default is a compact table. Pass `-o` to get machine-readable output for [`jq`](https://jqlang.org/), JSONPath, or an ingestion pipeline. Add `--no-headers` to drop the table header row.
 
 ```bash
 # Full records as JSON, ready for jq or a SIEM
@@ -123,7 +123,7 @@ datumctl activity events --type Warning -o yaml
     ```
   </Tab>
   <Tab title="events">
-    Surfaces **resource lifecycle events** — state changes and noteworthy occurrences a resource emitted — with extended retention.
+    Surfaces **resource lifecycle events**, the state changes and noteworthy occurrences a resource emitted, with extended retention.
 
     Adds `--type` (`Normal` or `Warning`), `--reason`, `--regarding-kind`, `--regarding-name`, `--field-selector`, and `-n/--namespace`.
 
@@ -165,8 +165,8 @@ datumctl activity events --type Warning -o yaml
 
 ## How activity relates to the rest of datumctl
 
-- **vs. `get` / `describe`** — Those show the *current* state of a resource. Activity shows the *history* of actions and changes over time. Use `describe` to see what a resource looks like now; use `history <type> <name> --diff` to see how it got there.
-- **vs. the console's activity dashboard** — The [interactive console](/datumctl/console) has an activity dashboard that browses this same data visually. The `activity` subcommands are the scriptable, exportable counterpart — the same information, shaped for pipelines and the terminal.
+- **vs. `get` / `describe`**: Those show the *current* state of a resource. Activity shows the *history* of actions and changes over time. Use `describe` to see what a resource looks like now; use `history <type> <name> --diff` to see how it got there.
+- **vs. the console's activity dashboard**: The [interactive console](/datumctl/console) has an activity dashboard that browses this same data visually. The `activity` subcommands are the scriptable, exportable counterpart. They expose the same information, shaped for pipelines and the terminal.
 
 ## Next steps
 
@@ -174,18 +174,18 @@ Pick the subcommand that matches your question from the routing table above, or 
 
 <CardGroup cols={2}>
   <Card title="Audit logs & events" href="/datumctl/activity/audit-and-events" icon="scroll">
-    The `audit` and `events` subcommands — prove who did what for compliance, and surface lifecycle warnings during an incident.
+    The `audit` and `events` subcommands. Prove who did what for compliance, and surface lifecycle warnings during an incident.
   </Card>
   <Card title="Change history & feed" href="/datumctl/activity/change-history-and-feed" icon="clock-rotate-left">
-    The `history` and `feed` subcommands — diff a single resource across versions, or watch a merged, human-readable timeline.
+    The `history` and `feed` subcommands. Diff a single resource across versions, or watch a merged, human-readable timeline.
   </Card>
 </CardGroup>
 
 ## Related
 
-- [Audit logs & events](/datumctl/activity/audit-and-events) — deep dive on `audit` and `events`, including compliance exports and incident-response triage.
-- [Change history & feed](/datumctl/activity/change-history-and-feed) — deep dive on `history` and `feed`, including spec diffs and the live `--watch` timeline.
-- [Contexts & scoping](/datumctl/contexts-and-scoping) — how the active organization and project are resolved before any activity query runs.
-- [Discovering resources & schemas](/datumctl/discovering-resources) — find the `RESOURCE_TYPE` names that `activity history` expects.
-- [Output formats & scripting](/datumctl/output-and-scripting) — JSON/YAML/JSONPath, structured errors, and exit codes for wrapping activity queries in automation.
-- [Interactive console](/datumctl/console) — browse this same activity data visually in the console's activity dashboard.
+- [Audit logs & events](/datumctl/activity/audit-and-events): deep dive on `audit` and `events`, including compliance exports and incident-response triage.
+- [Change history & feed](/datumctl/activity/change-history-and-feed): deep dive on `history` and `feed`, including spec diffs and the live `--watch` timeline.
+- [Contexts & scoping](/datumctl/contexts-and-scoping): how the active organization and project are resolved before any activity query runs.
+- [Discovering resources & schemas](/datumctl/discovering-resources): find the `RESOURCE_TYPE` names that `activity history` expects.
+- [Output formats & scripting](/datumctl/output-and-scripting): JSON/YAML/JSONPath, structured errors, and exit codes for wrapping activity queries in automation.
+- [Interactive console](/datumctl/console): browse this same activity data visually in the console's activity dashboard.

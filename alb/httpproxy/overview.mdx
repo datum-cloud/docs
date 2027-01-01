@@ -73,6 +73,10 @@ HTTPProxy
            │    ├── CORS
            │    └── ExtensionRef
            │
+           ├── timeouts
+           │    ├── request (default 1h)
+           │    └── backendRequest
+           │
            └── backends[]
                 ├── endpoint
                 ├── connector
@@ -88,7 +92,7 @@ A rule can list up to 16 backends, and each backend's `weight` (default `1`) set
 
 ## TrafficProtectionPolicy (WAF)
 
-The `TrafficProtectionPolicy` resource provides application-layer security using the OWASP Core Rule Set. It attaches to the `gateway.networking.k8s.io/v1 HTTPRoute` that NSO creates from an `HTTPProxy` (using the same name), scoping the WAF to that proxy's traffic. Use `sectionName` to target a specific named rule.
+The `TrafficProtectionPolicy` resource provides application-layer security using the OWASP Core Rule Set. It attaches to the `Gateway` that Datum creates from an `HTTPProxy` (using the same name), which covers all of that proxy's traffic. To cover only a route or a named rule, target the `HTTPRoute` instead. See [Target a route or a single rule](/alb/configuration/waf#target-a-route-or-a-single-rule).
 
 ### Inspect the schema
 

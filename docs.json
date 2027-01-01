@@ -221,6 +221,7 @@
                 "pages": [
                   "connectors/overview",
                   "connectors/tunnels",
+                  "connectors/join-networks",
                   "connectors/desktop-apps",
                   "connectors/operations",
                   "connectors/observability",
@@ -337,6 +338,12 @@
               "datumctl/compute/scaling-and-operations",
               "datumctl/compute/viewing-logs",
               "datumctl/compute/destroying-workloads"
+            ]
+          },
+          {
+            "group": "Config & secrets",
+            "pages": [
+              "datumctl/env"
             ]
           },
           {
@@ -822,6 +829,14 @@
     {
       "source": "/desktop-apps",
       "destination": "/connectors/desktop-apps"
+    },
+    {
+      "source": "/engineering/sdlc",
+      "destination": "/get-involved"
+    },
+    {
+      "source": "/engineering/pull-requests-need-issues",
+      "destination": "/get-involved"
     }
   ]
 }

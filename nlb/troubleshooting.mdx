@@ -49,7 +49,7 @@ Each entry in `status.parents` has conditions. Find the first one that isn't `Tr
 | `ResolvedRefs` | `PortNotFound` | `NetworkService "db" has no port named "pg"` | Use the port's **name**, not its number. To list them, run `datumctl get networkservice db -o yaml`. |
 | `ResolvedRefs` | `ProtocolMismatch` | `NetworkService "db" port "postgres" uses TCP; listener "udp-53" requires UDP` | Point the route at a port with the listener's protocol. |
 | `ResolvedRefs` | `NetworkMismatch` | `NetworkService "db" selects an interface outside network "default"` | Create the NLB on the network that the workload uses. |
-| `ResolvedRefs` | `HealthCheckInvalid` | `UDP backend "game" requires a TCP, HTTP, or HTTPS health check` | Add a `healthCheck` with `protocol: TCP` and a TCP `port`. Only TCP works in early access. See [Health check a UDP service](/nlb/health-checks#health-check-a-udp-service). |
+| `ResolvedRefs` | `HealthCheckInvalid` | `UDP backend "game" requires a TCP, HTTP, or HTTPS health check` | Add a `healthCheck` with `protocol: TCP` and a TCP `port`. Only TCP works today. See [Health check a UDP service](/nlb/health-checks#health-check-a-udp-service). |
 | `Programmed` | `NoEligibleEndpoints` | `No enabled backend has a holder-available IPv6 endpoint ...` | The network service has no ready Instances. See [No healthy backends](#no-healthy-backends). |
 | `Programmed` | `Superseded` | `Older route "db-nlb-tcp-5432" owns this listener` | Another, older route serves this listener, even if that route is broken. Delete or fix the older route. |
 | `Programmed` | `BackendClaimConflict` | `Backend socket is already selected by older route "db-nlb-tcp-5432"; ...` | Another route already sends traffic to this network service port. Add a second port name to the network service for this route, or delete the other route. |
@@ -99,7 +99,7 @@ nc -vz GENERATED_HOSTNAME PORT
 
 ## UnsupportedCapability errors
 
-`datumctl apply` refuses features that early access doesn't support, with a `Forbidden: UnsupportedCapability` error that ends in one of the following messages:
+`datumctl apply` refuses features that NLBs don't support yet, with a `Forbidden: UnsupportedCapability` error that ends in one of the following messages:
 
 | Message | Cause | What to do |
 | --- | --- | --- |

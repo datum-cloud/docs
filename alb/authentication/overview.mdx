@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "Check who is calling before requests reach your origin: Basic Auth, API keys, JWT, or sign-in with any OIDC provider, plus rules that decide who is allowed in."
 ---
 
-A load balancer can check who is calling before a request ever reaches your origin. [Envoy](/platform/envoy) checks every request at the edge, in every Datum location, so your app doesn't need to change and unauthenticated traffic never reaches it.
+A load balancer can check who is calling before a request ever reaches your origin. [Envoy](/platform/envoy) checks every request at the edge, in every [ALB location](/alb/overview#how-it-works), so your app doesn't need to change and unauthenticated traffic never reaches it.
 
 ## Choose a method
 
@@ -29,7 +29,7 @@ Basic Auth is the only method `datumctl alb` sets up. Every other method is a `S
 
 ## How it works
 
-Authentication is configured with an [Envoy Gateway](https://gateway.envoyproxy.io/) `SecurityPolicy`. The policy names what it protects, a load balancer's route, and how callers prove who they are. Datum sends the policy to Envoy in every location, and Envoy enforces it on every request:
+Authentication is configured with an [Envoy Gateway](https://gateway.envoyproxy.io/) `SecurityPolicy`. The policy names what it protects, a load balancer's route, and how callers prove who they are. Datum sends the policy to Envoy in every ALB location, and Envoy enforces it on every request:
 
 ```mermaid
 flowchart LR

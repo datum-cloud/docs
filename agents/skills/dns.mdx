@@ -26,7 +26,7 @@ Once installed, the skills activate automatically when you ask an agent to work 
 
 ## Capabilities
 
-- Find out why a domain isn't resolving, checking domain verification, the zone, registrar delegation and then individual records, in that order
+- Find out why a domain isn't resolving, checking the zone, registrar delegation and then individual records, in that order
 - Name exactly which nameservers are missing at the registrar
 - Explain why a record isn't live, or reports `NotOwner` or `Conflict`, and what has to change
 - Explain why a record managed by a Gateway, a connector or Datum itself won't stay edited, and where the real change belongs
@@ -36,7 +36,7 @@ Once installed, the skills activate automatically when you ask an agent to work 
 
 ## How it relates to other Datum surfaces
 
-- **Product docs:** [Authoritative DNS](/domain-dns/dns) — the human-facing reference for public DNS zones and records
+- **Feature docs:** [Authoritative DNS](/domain-dns/dns) — the human-facing reference for public DNS zones and records
 - **Datum MCP:** [Datum MCP](/agents/datum-mcp) — the live DNS tools the skills use to read zone and record status
 - **`datumctl`:** the [`datumctl dns` plugin](/domain-dns/operations) — the commands the skills run for changes you make from a terminal
 - **Patch:** [Patch](/datumctl/ai/assistant), Datum's own assistant. When the steps in this skill don't resolve a problem, an agent can ask it with `datumctl assistant chat "QUESTION"` instead of retrying.
