@@ -7,10 +7,6 @@ description: "Move a Node server-rendered app from Vercel to a Datum Compute wor
 {/* Draft. Source: the migrate-from-vercel-to-datum-compute recipe (agents.datum.net/recipes), rewritten against the current Compute, ALB and datumctl pages.
     Claims carried over from the recipe that still need a check against the live product are listed in the PR description. */}
 
-<Note>
-  Compute is in preview, and the `v1alpha` API can change.
-</Note>
-
 This guide moves a Node server-rendered app from Vercel to a Compute workload on the `microvm` runtime class. When you finish, your app runs in a MicroVM with its secrets, a public URL, a rollback path, and deploys from CI.
 
 A MicroVM is a lightweight virtual machine with a minimal kernel. It starts in a fraction of a second. You write an ordinary Dockerfile, and `datumctl compute build` packages it into an image that Compute can boot. For more information, see [Build and deploy a MicroVM image](/compute/runtimes/microvm).

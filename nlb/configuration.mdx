@@ -6,10 +6,6 @@ description: "Set up an NLB's listeners, routes, and address requests, choose it
 
 An NLB accepts traffic on **listeners**, sends it to backends through **routes**, and gets its public IPv6 addresses and generated hostnames from **address requests**. This page covers each, and how to change them on a running NLB. To create your first NLB, see [Operations](/nlb/operations).
 
-<Note>
-  NLBs are in early access, and the `networking.datumapis.com/v1alpha` API can change. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
-</Note>
-
 ## A complete example
 
 The following manifest publishes a Postgres workload on public TCP port `5432`. It has one NLB with one listener, and one route that sends the listener's traffic to the `postgres` port of a network service named `db`:
@@ -59,11 +55,11 @@ A listener is an entry in the NLB's `spec.listeners`. It accepts one protocol on
 | `name` | Required. The name that routes use to attach to this listener. Unique within the NLB. |
 | `protocol` | Required. `TCP` or `UDP`. |
 | `port` | The public port, from `1` to `65535`. |
-| `addressRefs` | Required. The address request whose addresses this listener serves on. In early access, list exactly one. Listeners can share an address request on IPv6. See [Address requests](#address-requests). |
+| `addressRefs` | Required. The address request whose addresses this listener serves on. List exactly one. Listeners can share an address request on IPv6. See [Address requests](#address-requests). |
 
 An NLB takes up to 16 listeners. The [Cloud Portal](https://cloud.datum.net) names each listener and its address request after its protocol and port, such as `tcp-5432` or `udp-7777`, and the manifests in these docs follow the same pattern.
 
-The API also has `portRange`, `hostname`, and `tls` fields, and a `TLS` protocol. Early access refuses them. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
+The API also has `portRange`, `hostname`, and `tls` fields, and a `TLS` protocol. Datum doesn't support them yet and refuses them. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
 
 ### Address requests
 
@@ -104,7 +100,7 @@ A route is a separate `NetworkLoadBalancerRoute` resource. It attaches to a list
 
 Keep the following points in mind:
 
-- **One backend for each route.** In early access, `backends` takes exactly one entry. To spread traffic across Instances, scale the workload behind the network service instead.
+- **One backend for each route.** `backends` takes exactly one entry. To spread traffic across Instances, scale the workload behind the network service instead.
 - **The protocols must match.** The network service port's protocol must match the listener's protocol: a `TCP` port for a `TCP` listener, and a `UDP` port for a `UDP` listener. A mismatch reports `ProtocolMismatch`.
 - **The network must match.** The network service must select Instances on the NLB's network. Otherwise, the route reports `NetworkMismatch`.
 - **Create in any order.** You can create the route before its NLB or network service exists. It reports what it's waiting for, and starts serving when everything it refers to exists. An NLB doesn't get an address until a route with running Instances attaches to its listener.

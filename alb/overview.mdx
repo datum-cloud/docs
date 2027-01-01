@@ -54,10 +54,10 @@ For Compute origins, Envoy prefers an Instance in the same location, and sends t
 
 ## What an ALB is made of
 
-In Datum today, an Application Load Balancer is a product experience over several platform resources — not a single API kind. Creating an ALB in the [Cloud Portal](https://cloud.datum.net) stitches these together for you:
+In Datum today, an Application Load Balancer is a feature built from several platform resources — not a single API kind. Creating an ALB in the [Cloud Portal](https://cloud.datum.net) stitches these together for you:
 
 ```text
-Application Load Balancer (product)
+Application Load Balancer (feature)
 ├── HTTPProxy (user-created) — L7 routing, origin, Force HTTPS, Host header
 │     └── operator materializes Gateway (same name), canonical hostname,
 │         DNSRecordSet(s), and TLS certificates (ACME)
