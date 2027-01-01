@@ -693,7 +693,7 @@ app-default-us-central-1-0   app        us-central-1   fd20:0:4d::3:0:0/96   san
 
 The gateway connects to the address before the `/96`, in square brackets, such as `fastcgi_pass [fd20:0:4d::3:0:0]:9000;`. Keep the following points in mind:
 
-- Private DNS names aren't available, so pass the app Instances' addresses to the gateway in environment variables or a ConfigMap.
+- Each app Instance has a stable [private DNS name](/compute/private-dns), such as `app-default-us-central-1-0.instances.datum.internal`. Pass the app Instances' names or addresses to the gateway in environment variables or a ConfigMap.
 - Addresses can change when Instances are replaced. To keep them, see [Keep addresses after scale-down](/galactic-vpc/configuration#keep-addresses-after-scale-down).
 - Networks don't filter traffic between Instances yet. Any Instance on the network can reach your FastCGI or uWSGI port, so put these two workloads on a network of their own.
 
