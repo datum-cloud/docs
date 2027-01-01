@@ -23,7 +23,6 @@ The Application Load Balancer is still being built. This page lists known limita
 - A load balancer can't require client certificates (mutual TLS), and a `SecurityPolicy` can't call your own authorization service (`extAuth`) or retry requests to an identity provider.
 - There are no metrics or log fields for authentication. Access logs show only the response code, such as `401` or `403`.
 - An OIDC identity provider served through a Datum load balancer can fail some sign-ins with `401 OAuth flow failed`. Host the identity provider outside Datum for now. See [Running your own identity provider](/alb/authentication/oidc#running-your-own-identity-provider).
-- `datumctl alb auth unset` and `datumctl alb delete` leave the Basic Auth Secret behind, and deleting it can leave it in `Terminating` indefinitely.
 - `datumctl alb auth set` attaches Basic Auth to the Gateway. Any `SecurityPolicy` on one of the load balancer's routes replaces it for that route, and `datumctl alb describe` doesn't show that.
 - For limits on load balancers attached to Compute workloads, see [Compute and ALB](/compute/compute-and-alb#limitations).
 
