@@ -7,7 +7,19 @@ noindex: true
 
 Each entry links to the original announcement in our [changelog discussions](https://github.com/orgs/datum-cloud/discussions/categories/changelog), where you can ask questions and leave feedback. To see what is coming next, see the [public roadmap](https://www.datum.net/roadmap).
 
-<Update label="December 23, 2026" tags={["Improved"]} description="Account and billing">
+<Update label="December 24, 2026" description="Networking" tags={["Fix"]}>
+  ## Basic Auth fixes in the alb plugin
+
+  The `datumctl alb` plugin v0.48.0, now in the plugin catalog, fixes two Basic Auth problems on Application Load Balancers (ALBs). `datumctl alb auth set` now attaches its policy to the load balancer's route instead of its Gateway. Every rule stays behind the password over HTTP and HTTPS, and the certificate challenge for a custom hostname no longer gets a `401`, which kept that hostname's certificate from issuing. A load balancer set up earlier keeps its Gateway policy until you run `alb auth set` again.
+
+  `datumctl alb describe` and `alb auth list` now show every Basic Auth policy on the load balancer, including one you attach to a single rule, which used to show as off. Each policy lists the rules it guards, its usernames, and whether the edge accepted it.
+
+  See [Basic authentication](/alb/authentication/basic-auth).
+
+  Details: [Basic auth on one route rule shows as off](https://github.com/datum-cloud/network-services-operator/issues/936) (#936), [Target basic auth at the load balancer route](https://github.com/datum-cloud/network-services-operator/pull/1040) (#1040), [Update alb plugin to v0.48.0](https://github.com/datum-cloud/datumctl-plugins/pull/273) (#273)
+</Update>
+
+<Update label="December 23, 2026" description="Account and billing" tags={["Improved"]}>
   ## Sign out every other browser
 
   The Cloud Portal [v0.30.0](https://github.com/datum-cloud/cloud-portal/releases/tag/v0.30.0) release changes account settings and billing pages, taking effect once the release is deployed.
