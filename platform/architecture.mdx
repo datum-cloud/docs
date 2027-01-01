@@ -10,17 +10,17 @@ This page shows how the parts fit together. You don't need to know any of it to 
 ```mermaid
 %%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 14}, "wrappingWidth": 260}}}%%
 flowchart TB
-  YOU["You and your agents<br/>Cloud Portal · datumctl · GitOps · MCP"]
+  YOU["You and your agents<br/>Portal · CLI · GitOps · MCP"]
   USERS["Your users<br/>browsers · apps · AI agents"]
 
   subgraph cp["Control plane"]
     API["Platform API<br/>your projects and resources"]
-    CTRL["Controllers<br/>turn resources into running services"]
+    CTRL["Controllers<br/>turn resources into services"]
   end
 
   subgraph loc["Datum locations"]
     EDGE["Load balancers<br/>ALB · NLB"]
-    NET["Your gVPC network<br/>private, across every location you use"]
+    NET["Your gVPC network<br/>private, in every location"]
     INST["Your Compute Instances<br/>each in its own virtual machine"]
   end
 
