@@ -81,6 +81,16 @@ Choose a context afterwards with `datumctl ctx use your-org-id/your-project-id`,
   If context discovery fails (for example, on a restricted network), `datumctl` still saves your credentials and tells you to set a context manually with `datumctl ctx use`. Your login is not lost.
 </Note>
 
+### If you don't have an organization yet
+
+When you log in interactively and don't belong to any organization, `datumctl login` doesn't open the picker. New accounts first get a quick security check, as in the portal. `datumctl login` waits for it, and stops if your account is under review or suspended. It then prints:
+
+```text
+You're signed in, but you don't have an organization yet.
+```
+
+If you have invitations, or your email domain lets you join an organization, `datumctl` lists them and tells you to join one with `datumctl invitations accept <organization>`. It also shows how to create your own organization with `datumctl create organization`, and the portal address if you'd rather set up there. See [Join an organization](/datumctl/resources/changing#join-an-organization) and [Create an organization](/datumctl/resources/changing#create-an-organization).
+
 For the full picture of how scope is resolved and how to move between contexts, see [Contexts & scoping](/datumctl/contexts-and-scoping).
 
 ## Headless and remote shells
