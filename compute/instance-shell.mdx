@@ -6,10 +6,6 @@ description: "Run an interactive shell or a single command in a container of a r
 
 A shell session connects you to a container of a running Instance, so you can run an interactive shell or a single command against it. Use it to inspect a process, read a file, or check a configuration without changing how the workload runs.
 
-<Note>
-  Compute is in preview, and the `v1alpha` API can change.
-</Note>
-
 A `general-purpose` Instance runs in its own virtual machine, so a shell session reaches a real container through that isolation boundary. `datumctl compute exec` also works on `microvm` Instances, but it can run only programs that your image includes, and a `microvm` image has no shell unless you add one. The portal **Shell** tab is for `general-purpose` Instances. For more about the two classes, see [Choose a runtime class](/compute/runtimes/overview).
 
 ## How a session works

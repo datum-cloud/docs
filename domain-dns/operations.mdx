@@ -18,7 +18,7 @@ This page covers day-to-day work with DNS zones and records. Most examples use t
   ```
 
   `datumctl dns version` needs no login, project, or network, so it's a good first check when something else fails.
-- Verify that you own the domain. Datum serves a zone only for a verified domain. For more information, see [Verify a domain](/domain-dns/domains#verify-a-domain).
+- Own the domain, or be able to change its nameservers at the registrar. You don't need to verify it first, because Datum serves a zone as soon as you create it. Load balancer hostnames still need a verified domain, and verification completes once your registrar delegates to Datum. See [Verify a domain](/domain-dns/domains#verify-a-domain).
 
 If a command reports that DNS isn't enabled for your project, enable it. To see the services available to your project, run `datumctl services list`.
 
@@ -34,7 +34,9 @@ A zone holds the records for one domain. To create one, run the following comman
 datumctl dns zone create example.com
 ```
 
-The command waits up to 2 minutes for Datum to assign nameservers, then prints them. If the domain isn't verified yet, Datum still creates the zone, but assigns no nameservers and reports `Waiting for domain ownership verification before provisioning DNS`. Records that you add stay `Rejected` until you [verify the domain](/domain-dns/domains#verify-a-domain). Add `--no-wait` to return as soon as the zone exists, or `--description "production apex"` to label it.
+The command waits up to 2 minutes for Datum to assign nameservers, then prints them. Datum assigns nameservers immediately.
+
+If another project already holds the domain, a parent of it, or a child of it, Datum refuses the zone and reports `DNSZoneInUse`. See [My zone is refused](/domain-dns/troubleshooting#my-zone-is-refused-claimed-by-another-project). Add `--no-wait` to return as soon as the zone exists, or `--description "production apex"` to label it.
 
 <Warning>
   You can't change a zone's domain name after you create it. To use a different domain, create a new zone.
@@ -168,6 +170,8 @@ datumctl dns zone delete example.com
 <Warning>
   Deleting a zone deletes every record in it, and the domain stops resolving through Datum.
 </Warning>
+
+After you delete a zone, the name stays reserved to your project for 24 hours. During that time only your project can recreate the zone. See [My zone is refused](/domain-dns/troubleshooting#my-zone-is-refused-claimed-by-another-project).
 
 Destructive commands ask you to confirm by typing the name. In a script, pass `--yes`. Without a terminal and without `--yes`, they refuse to run.
 

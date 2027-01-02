@@ -29,13 +29,13 @@ You can add and manage domains through the Datum Cloud portal as well as our pro
 
 ## Verify a domain
 
-Once you add a domain as a resource, you can verify ownership. Verified domains become available for use in other Datum services such as Proxy and DNS Zone Hosting.
+Once you add a domain as a resource, you can verify ownership. Verified domains become available for use in other Datum services such as Proxy. You don't need to verify a domain to host its DNS zone on Datum.
 
 <Frame caption="Verify ownership by adding a DNS record">
   ![Domain Verification](/images/domain-verification.png)
 </Frame>
 
-Datum gives you two ways to prove ownership, and checks both. Each domain's status holds the exact values to use:
+Datum gives you three ways to prove ownership, and checks all of them. Two need a value from the domain's status:
 
 ```bash
 datumctl get domain DOMAIN_NAME --project your-project-id -o yaml
@@ -45,8 +45,11 @@ datumctl get domain DOMAIN_NAME --project your-project-id -o yaml
 | --- | --- | --- |
 | DNS record | `status.verification.dnsRecord` (`name`, `type`, `content`) | Create the record exactly as given at the domain's DNS provider. |
 | HTTP token | `status.verification.httpToken` (`url`, `body`) | Serve `body` at `url`, over plain HTTP, from the domain itself. |
+| Delegation | None | Set Datum's nameservers for the domain at your registrar and keep a served [DNS zone](/domain-dns/operations#create-a-zone) for it. Needs no record. |
 
-Use the DNS record unless you can't change the domain's DNS. The HTTP token only works when the domain already serves your own content: a domain that is parked at its registrar returns the registrar's page, so the token check fails.
+Delegation completes on its own once the registrar publishes Datum's nameservers and the zone serves. If it hasn't, the domain's condition reason, such as `DNSZoneNameserverMismatch`, `DNSZoneNotReady`, or `DNSZoneNotFound`, says why. A subdomain that you don't delegate separately uses its parent's nameservers, so it verifies this way only when its parent is delegated to Datum. Otherwise, verify it with the DNS record or HTTP token, or verify its parent domain.
+
+For a domain you can't delegate, use the DNS record unless you can't change the domain's DNS. The HTTP token only works when the domain already serves your own content: a domain that is parked at its registrar returns the registrar's page, so the token check fails.
 
 Datum fetches the HTTP token only from public addresses. It follows up to five redirects, and each one must also lead to a public address. If the token URL or a redirect leads to a private or other non-public address, Datum doesn't fetch the token and the domain's verification condition reports `AddressNotPublic`. Serve the token from a public address, or use the DNS record if the site is reachable only privately.
 

@@ -1,23 +1,119 @@
 ---
 title: "Architecture"
-description: "How Datum's edge cloud is put together, from the control plane to the backbone. Documentation is coming soon."
+description: "A high-level look at how Datum fits together: a control plane that takes your instructions, locations that run your apps, and a private network that connects them."
 ---
 
-<Info>
-  **Coming soon.** Datum is still being built, and documentation for this topic is on the way.
-</Info>
+Datum has three main parts. The **control plane** is where you say what you want. **Locations** are where your apps and load balancers run. The **network** connects those locations to each other, and keeps your traffic separate from everyone else's.
 
-This page will describe how the Datum platform fits together: the Kubernetes-style control plane, the global network and its locations, and how products such as Compute, [gVPC](/galactic-vpc/overview), the [Application Load Balancer](/alb/overview), [Connectors](/connectors/overview), and DNS are built on top of it.
+This page shows how the parts fit together. You don't need to know any of it to use Datum, and each section links to a page with more detail.
 
-## In the meantime
+```mermaid
+%%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 14}, "wrappingWidth": 260}}}%%
+flowchart TB
+  YOU["You and your agents<br/>Portal · CLI · GitOps · MCP"]
+  USERS["Your users<br/>browsers · apps · AI agents"]
 
-- [Platform API](/platform/kubernetes) — how Datum's platform and API are built on Kubernetes resources.
-- [Envoy](/platform/envoy) — the proxy behind the Application Load Balancer.
-- [Locations](/locations) — Datum's regions and availability zones.
-- [Overview](/) — what Datum is and who it is for.
+  subgraph cp["Control plane"]
+    API["Platform API<br/>your projects and resources"]
+    CTRL["Controllers<br/>turn resources into services"]
+  end
 
-## Follow the roadmap
+  subgraph loc["Datum locations"]
+    EDGE["Load balancers<br/>ALB · NLB"]
+    NET["Your gVPC network<br/>private, in every location"]
+    INST["Your Compute Instances<br/>each in its own virtual machine"]
+  end
 
-<Card title="Platform roadmap" icon="map" href="/platform/roadmap">
-  See what Datum is building now and what comes next.
-</Card>
+  YOU -->|"what you want"| API
+  API --> CTRL
+  CTRL -.->|"configuration"| loc
+  loc -.->|"status"| API
+  USERS ==>|"traffic"| EDGE
+  EDGE ==> NET
+  NET ==> INST
+
+  classDef box fill:#E6E6E6,stroke:#8A8E99,color:#222
+  class YOU,USERS,API,CTRL,EDGE,NET,INST box
+  style cp fill:#EDEDEC,stroke:#8A8E99,color:#B5605E
+  style loc fill:#EDEDEC,stroke:#8A8E99,color:#B5605E
+  linkStyle 0,1 stroke:#5A5F6B,stroke-width:1.4px
+  linkStyle 2,3 stroke:#5A5F6B,stroke-width:1.4px,stroke-dasharray:6 5
+  linkStyle 4,5,6 stroke:#B5605E,stroke-width:2px
+```
+
+Your instructions and your users' traffic take different paths. Instructions go through the control plane. Traffic goes straight to a Datum location, and never passes through the control plane.
+
+## Control plane
+
+Everything you create on Datum is a resource in your project: a workload, a network, a load balancer, a DNS zone. You describe the result you want, and Datum works out the steps.
+
+- **One API for every tool.** The Cloud Portal, `datumctl`, GitOps tools, and AI agents all use the same API and see the same resources.
+- **Controllers do the work.** Each feature has controllers that watch your resources, set them up in the right locations, and keep them matching what you asked for.
+- **Status comes back to you.** Each location reports what's running, so you can see whether a change has taken effect.
+
+The API follows Kubernetes conventions, so tools such as `kubectl`, Helm, and Flux work with it. See [Platform API](/platform/kubernetes).
+
+## Locations
+
+A Datum location is a real place, such as `us-central-1` (Dallas). Locations run two things:
+
+- **Load balancers** take in public traffic. The [Application Load Balancer](/alb/overview) (ALB) handles HTTP and HTTPS, including certificates, a web application firewall, and routing. The [Network Load Balancer](/nlb/overview) (NLB) passes TCP and UDP connections through unchanged.
+- **[Compute](/compute/overview) Instances** run your apps. Each Instance gets its own virtual machine and its own kernel, so it never shares a kernel with another customer.
+
+You choose the locations for your Instances. Each location runs its own, so a problem in one doesn't stop the Instances in another. Not every feature runs in every location yet. See [Which services run where](/locations#which-services-run-where).
+
+## Network
+
+Datum runs its own IPv6 backbone between locations. On top of it, [gVPC](/galactic-vpc/overview) gives your project private networks.
+
+- **One network, every location.** A network belongs to your project, not to a place. Instances in Dallas and Ashburn can reach each other privately, with no VPN or peering to set up.
+- **Private by default.** Instances have no public address. The internet reaches them only through a load balancer that you add.
+- **Separate by design.** Every packet carries the identity of the network it belongs to, and can be delivered only there. This works through [segment routing](/platform/segment-routing), not firewall rules that someone has to maintain.
+
+[Connectors](/connectors/overview) extend this to things outside Datum. You can join a laptop or server to your gVPC network, or publish a service on your own machine through a tunnel, without opening an inbound port.
+
+## Follow a request
+
+Say your app runs in Dallas and Ashburn behind an ALB, and someone in California opens it:
+
+1. **They reach the nearest ALB location.** Your hostname uses anycast, which means the same address is served from every ALB location. This request arrives in San Jose.
+2. **The ALB handles the connection.** In San Jose, it ends the HTTPS connection, then applies your firewall and routing rules.
+3. **The ALB picks an Instance.** You have none in San Jose, so it chooses the nearest location with a healthy one. Here, that's Dallas.
+4. **The request crosses the backbone.** It travels to Dallas inside your private network, not over the public internet.
+5. **Your Instance answers.** The response goes back through the ALB in San Jose to the user.
+
+If your Dallas Instances become unhealthy, the ALB sends new requests to Ashburn. You don't have to change anything.
+
+An ALB can also send traffic to a site or API that you host elsewhere, so you can use Datum in front of what you already run. NLB traffic works differently: each location has its own public address, and traffic stays in the location it arrives at. See [How the NLB works](/nlb/overview#how-it-works).
+
+## Built in the open
+
+Datum's core is open source, and it builds on open projects and standards:
+
+| Part | Built with |
+| --- | --- |
+| Control plane | [Milo](https://github.com/datum-cloud/milo), a control plane for service providers based on the Kubernetes API server |
+| Application Load Balancer | [Envoy](/platform/envoy) |
+| gVPC and the backbone | [Galactic](/platform/galactic), Datum's segment routing network |
+| Compute | [Kata Containers](https://katacontainers.io) |
+| Connectors | [QUIC](https://www.rfc-editor.org/rfc/rfc9000) for tunnels, and [MASQUE](https://www.rfc-editor.org/rfc/rfc9484), an open standard for carrying IP traffic over HTTP, for network joins |
+
+## Go deeper
+
+<CardGroup cols={2}>
+  <Card title="Platform API" icon="code" href="/platform/kubernetes">
+    How resources and controllers work, and which tools you can use.
+  </Card>
+
+  <Card title="Isolation" icon="shield-halved" href="/platform/isolation">
+    How each Instance is kept apart from every other customer's.
+  </Card>
+
+  <Card title="Segment routing" icon="route" href="/platform/segment-routing">
+    How private networks share one backbone, starting from a single packet.
+  </Card>
+
+  <Card title="Zero trust" icon="lock" href="/platform/zerotrust">
+    How identity, certificates, and private defaults apply across Datum.
+  </Card>
+</CardGroup>

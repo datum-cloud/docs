@@ -117,19 +117,21 @@ Add `-o json`, `-o yaml`, or `-o name` to print the new organization instead of 
 
 ### Terms and account checks
 
-Creating your first organization means agreeing to Datum's Terms of Service and Privacy Policy, as in the portal. The same terms apply when you [join](#join-an-organization) your first organization instead. In a terminal, datumctl shows the terms and asks you to agree. In scripts, or when you use `-o`, pass `--accept-terms` instead. AI agents must show the person the terms and ask before passing `--accept-terms`.
+Every time you create an organization, you agree to Datum's [Terms of Service](https://datum.net/terms-of-service) on its behalf. You also acknowledge Datum's [Privacy Policy](https://datum.net/privacy-policy), which is your own rather than the organization's. datumctl asks about it only until you've acknowledged its current version, and asks again when a new version takes effect. Answering yes, or passing `--accept-terms`, also means you agree to receive periodic emails with updates.
+
+In a terminal, datumctl links to both documents and asks `Agree and continue? [y/N]`. In scripts, or when you use `-o`, pass `--accept-terms` instead. AI agents must show the person the links and ask before passing `--accept-terms`, for each organization. They must never reuse an earlier answer. A `--dry-run` doesn't ask. Joining your first organization asks too, as described in [Join an organization](#join-an-organization).
 
 New accounts get a quick security check before they can create an organization, as in the portal. `datumctl create organization` waits for the check to finish. It stops without creating anything if your account is under review or suspended.
 
 After it creates the organization, datumctl waits until your access is set up and tells you what's left before the organization is ready. That's usually adding a payment method in the [Datum Cloud portal](https://cloud.datum.net). Once the organization is ready, switch to it with `datumctl ctx use your-org-id`.
 
-If datumctl warns that it couldn't record your agreement to the terms on the organization's behalf, run the command it prints:
+If datumctl warns that your agreement to the Terms of Service isn't recorded for the new organization, the organization already exists. Don't create it again. Run the command it prints instead:
 
 ```bash
 datumctl terms accept --organization your-org-id --accept-terms
 ```
 
-`datumctl terms accept` records that you agree to the terms, and with `--organization`, that you agree on behalf of an organization you own. You can also use it to agree to a new version of the terms.
+`datumctl terms accept` records that you acknowledge the Privacy Policy, and with `--organization`, that you agree to the Terms of Service on behalf of an organization you own. You can also use it to respond to a new version of either document. It prints a line for each record, saying what you acknowledged or agreed to.
 
 ## Join an organization
 
@@ -150,7 +152,7 @@ datumctl invitations decline your-org-id
 
 Pass the organization's ID from `datumctl invitations`, or the invitation's name.
 
-Before it joins, `datumctl invitations accept` waits for the same security check on new accounts as `datumctl create organization`, and stops if your account is under review or suspended. Joining your first organization means agreeing to Datum's Terms of Service and Privacy Policy. In a terminal, datumctl shows the terms and asks you to agree. Elsewhere, pass `--accept-terms`. AI agents must show the person the terms and ask before passing `--accept-terms`.
+Before it joins, `datumctl invitations accept` waits for the same security check on new accounts as `datumctl create organization`, and stops if your account is under review or suspended. Joining your first organization means agreeing to Datum's Terms of Service and acknowledging its Privacy Policy. datumctl leaves out the Privacy Policy if you've already acknowledged it. In a terminal, datumctl links to the documents and asks you to agree. Elsewhere, pass `--accept-terms`. AI agents must show the person the terms and ask before passing `--accept-terms`.
 
 An organization that's already set up is ready to use as soon as you join, with no billing setup. When your access is ready, datumctl tells you to switch to it with `datumctl ctx use your-org-id`. If your access is still being set up, check again in a minute with `datumctl get organizations your-org-id`.
 

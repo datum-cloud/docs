@@ -5,10 +5,6 @@ description: "Learn which traffic a gVPC network carries, how Instances connect 
 
 A network carries private traffic between Instances. This page describes which kinds of traffic are possible, how Instances connect to each other, and how they reach the internet. To learn how Instances get their addresses, see [Addressing](/galactic-vpc/networks/addressing).
 
-<Note>
-  [gVPC](/galactic-vpc/overview) is in preview, and the `networking.datumapis.com/v1alpha` API can change.
-</Note>
-
 ## What traffic a network carries
 
 The following table describes which kinds of traffic are possible:
@@ -22,7 +18,7 @@ The following table describes which kinds of traffic are possible:
 | Inbound from the internet | Through a load balancer | Instance addresses aren't reachable from the internet directly. Public HTTP and HTTPS traffic reaches Instances through Datum's [Application Load Balancer](/alb/overview). Public TCP and UDP traffic reaches them through a [Network Load Balancer](/nlb/overview), over IPv6. |
 | Outbound to the internet | Yes | Instances can reach internet destinations over IPv6, and services that have only IPv4 addresses by hostname. See [Reach the internet](#reach-the-internet). |
 | Lookups by name | Yes | Instances resolve public names, and the [Private DNS](/domain-dns/private-dns) names of other Instances on the same network, such as `web-default-us-central-1-0.instances.datum.internal`. |
-| Firewall filtering | Not in the preview | Firewall rules to filter traffic between Instances on a network are on the [roadmap](/galactic-vpc/limitations-and-roadmap#planned-capabilities). |
+| Firewall filtering | Not yet | Firewall rules to filter traffic between Instances on a network are on the [roadmap](/galactic-vpc/limitations-and-roadmap#planned-capabilities). |
 
 The workload API accepts a `networkPolicy` field on each network interface, but the field has no effect. Don't rely on it to restrict traffic. To limit who can reach a service, check credentials in your app, or put services that must stay apart on different networks. Firewall rules for networks are on the [roadmap](/galactic-vpc/limitations-and-roadmap#planned-capabilities).
 

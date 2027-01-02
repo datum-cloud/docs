@@ -6,10 +6,6 @@ description: "Attach Datum's Application Load Balancer (ALB) to a workload to se
 
 Instances have private IPv6 addresses only, so the internet can't reach them directly. `--http-port` is the quickest way to attach an ALB to a workload: it declares the port your container serves HTTP on and creates an `HTTPProxy` for the workload. Datum terminates TLS at the ALB, sends each request to the nearest location with a healthy Instance, and connects to your Instances over plain HTTP on your private network.
 
-<Note>
-  Compute is in preview, and the `v1alpha` API can change.
-</Note>
-
 ## Before you begin
 
 - Select a project, install the `compute` plugin, and get access to Compute. For more information, see [Compute commands](/datumctl/compute/overview).

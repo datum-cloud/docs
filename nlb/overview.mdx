@@ -9,7 +9,7 @@ A Network Load Balancer (NLB) publishes a workload on a public TCP or UDP port. 
 For HTTP, HTTPS, gRPC, and WebSockets, use the [Application Load Balancer](/alb/overview) (ALB) instead.
 
 <Note>
-  NLBs are in early access, and the `networking.datumapis.com/v1alpha` API can change. Early access serves public IPv6 addresses, and IPv4 on request, in three US locations. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
+  NLBs serve public IPv6 addresses, and IPv4 on request, in three US locations. See [Limitations and roadmap](/nlb/limitations-and-roadmap).
 </Note>
 
 ## NLB or ALB
@@ -22,8 +22,8 @@ For HTTP, HTTPS, gRPC, and WebSockets, use the [Application Load Balancer](/alb/
 | Routing | One listener to one backend port | By hostname, path, and headers, across several origins |
 | Protection | None. Your workload sees the raw traffic. | Web application firewall, authentication |
 | Backends | [Compute](/compute/overview) workloads, through a [network service](/galactic-vpc/networks/network-services) | Compute workloads, public origins, and [Connector tunnels](/connectors/tunnels) |
-| Addresses | A public IPv6 address and hostname in each location where your workload runs. IPv4 on request. | Anycast hostnames served from every Datum location |
-| Locations | `us-central-1`, `us-east-1`, and `us-west-1` in early access | Every Datum location |
+| Addresses | A public IPv6 address and hostname in each location where your workload runs. IPv4 on request. | Anycast hostnames served from every ALB location |
+| Locations | `us-central-1`, `us-east-1`, and `us-west-1` | Every [ALB location](/alb/overview#how-it-works) |
 
 If your service speaks HTTP, use an ALB, even when it isn't a website. The ALB adds TLS certificates, a firewall, and routing that an NLB doesn't have.
 

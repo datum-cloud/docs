@@ -5,7 +5,7 @@ description: "gVPC gives your project private IPv6 networks that span every Datu
 ---
 
 <Note>
-**Working with this product via an AI agent?** Datum publishes a [Networks skill](/agents/skills/networks) that teaches agents to create and manage networks with `datumctl network`. [Datum MCP](/agents/datum-mcp) gives agents live access through its `network` and `vpc` toolsets.
+**Working with this feature via an AI agent?** Datum publishes a [Networks skill](/agents/skills/networks) that teaches agents to create and manage networks with `datumctl network`. [Datum MCP](/agents/datum-mcp) gives agents live access through its `network` and `vpc` toolsets.
 </Note>
 
 gVPC is Datum's private networking for your workloads. You create a *network* in your project, attach [Compute](/compute/overview) workloads to it, and each Instance receives a private IPv6 address on that network. One network spans every location that your workloads run in, so you don't create a separate network for each region.
@@ -13,10 +13,6 @@ gVPC is Datum's private networking for your workloads. You create a *network* in
 <Frame caption="One network, many attachments. Compute Instances attach today. Tunnels from your laptop and physical connections are on the roadmap.">
   ![A gVPC network in the center with an attachment port for each thing connected to it. On the left, an app on your laptop reaches the network through a datum tunnel (planned). On the right, Compute Instances in Dallas and Frankfurt (available) and a physical connection to your data center (exploring) attach to the same network. Dashed paths show the laptop app reaching the Dallas Instance, Dallas reaching Frankfurt, and Frankfurt reaching the data center, all through the network.](/images/gvpc-connect.png)
 </Frame>
-
-<Note>
-  gVPC is in preview, and the `networking.datumapis.com/v1alpha` API can change.
-</Note>
 
 For the story behind gVPC, see [Meet me in the Galactic VPC](https://www.datum.net/blog/galactic-vpc-backbone/) on the Datum blog.
 
